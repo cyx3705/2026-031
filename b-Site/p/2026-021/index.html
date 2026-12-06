@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>2026-021 HistoryMercury · OneHistory</title>
-  <meta name="description" content="项目与入口的调度台：桌面项目坞、全局快捷键与资源管理器入口">
+  <meta name="description" content="项目与入口的调度台：本机桌面项目坞、固定项目与常驻指令">
   <meta name="color-scheme" content="dark light">
   <link rel="icon" href="/assets/favicon.png">
   <link rel="apple-touch-icon" href="/assets/apple-touch.png">
@@ -55,16 +55,11 @@
       <article class="doc" id="doc">
 <h1>HistoryMercury</h1>
 <blockquote>
-<p>项目与入口的调度台：桌面项目坞、全局快捷键与资源管理器入口</p>
+<p>项目与入口的调度台：本机桌面项目坞、固定项目与常驻指令</p>
 </blockquote>
 <h2>定位</h2>
-<p>HistoryMercury 为 <code>C:\OneHistory\HistoryClio</code> 项目库提供桌面项目坞（磁贴 <code>HC</code>）、全局快捷键、
-资源管理器托管入口（<code>HistoryClio 项目</code>）与使用历史。</p>
-<ul>
-<li>桌面坞是 Mercury 自己的窗口，跑在模块自有的 STA 线程上，前端在不在都照常显示。</li>
-<li>坞上恒为 12 个项目 + 「主界面」+「+」共 14 格；点「+」弹出项目列表，搜索后点一行即固定到坞上。不往 Aurora 注册页面或场景。</li>
-<li>不提供文件内容读写、Git 操作（归 Janus）或界面布局（归 Aurora）。</li>
-</ul>
+<p>HistoryMercury 管理项目坞、固定项、可执行入口与使用历史。运行 Mercury.Desktop.exe 打开独立项目坞。客户端在本机搜索项目、固定或取消固定项目，并执行已登记的常驻指令。
+双按斜杠可在 Aurora 网页内聚焦控制台。系统全局热键和资源管理器注册入口已退役。</p>
 <h2>概况</h2>
 <table>
 <thead>
@@ -176,6 +171,10 @@
 <tbody><tr>
 <td><code>b-Code-MercuryDock/</code></td>
 <td>模块源码：<code>Module</code>、<code>Commands</code>、<code>Dock</code>、<code>Explorer</code>、<code>State</code>、<code>Ui</code>、<code>Input</code>、<code>Diagnostics</code></td>
+</tr>
+<tr>
+<td><code>b-Code-Desktop/</code></td>
+<td>独立 Windows 客户端和本地界面</td>
 </tr>
 <tr>
 <td><code>b-Code-Tests/</code></td>

@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="zh-Hans" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>2026-049 Compago · OneHistory</title>
+  <meta name="description" content="OneHistory 的个人代码化零件与结构库">
+  <meta name="color-scheme" content="dark light">
+  <link rel="icon" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css?v=0c7adad3">
+  <script>
+    (function () {
+      var t; try { t = localStorage.getItem("oh-theme"); } catch (e) {}
+      if (t !== "light" && t !== "dark") {
+        t = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+      }
+      document.documentElement.setAttribute("data-theme", t);
+      document.documentElement.classList.add("js");
+    })();
+  </script>
+</head>
+<body class="is-doc">
+  <a class="skip" href="#doc">跳到正文</a>
+
+  <header class="nav">
+    <div class="wrap nav-in">
+      <a class="nav-logo" href="https://cyx3705.github.io/2026-031/" aria-label="OneHistory 首页">
+        <img class="logo logo-light" src="/assets/logo.png" alt="OneHistory">
+        <img class="logo logo-dark" src="/assets/logo-dark.png" alt="OneHistory">
+      </a>
+      <span class="grow"></span>
+      <a class="nav-link" href="https://cyx3705.github.io/2026-031/">作品</a>
+      <a class="nav-link" href="https://cyx3705.github.io/2026-031/library/">项目库</a>
+      <a class="nav-link" href="https://github.com/cyx3705/2026-049" rel="noopener">GitHub</a>
+      <button type="button" id="theme" class="icon-btn" aria-label="切换深浅色" title="切换深浅色">
+        <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.6M12 18.8v2.6M2.6 12h2.6M18.8 12h2.6M5.4 5.4l1.9 1.9M16.7 16.7l1.9 1.9M18.6 5.4l-1.9 1.9M7.3 16.7l-1.9 1.9"/></svg>
+        <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.2A8.2 8.2 0 0 1 9.8 4a8.4 8.4 0 1 0 10.2 10.2z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="wrap page">
+    <nav class="crumb" aria-label="面包屑">
+      <a href="https://cyx3705.github.io/2026-031/library/">项目库</a>
+      <span class="sep">/</span>
+      <span class="id">2026-049</span>
+      <span class="crumb-name">Compago</span>
+    </nav>
+
+    <div class="page-grid">
+      <article class="doc" id="doc">
+<h1>2026-049 Compago</h1>
+<p>Compago 是 OneHistory 的个人代码化零件与结构库，继承 <code>0000-002-ModuleReady</code>。C# 保存零件生成和参数化装配规则，OCCT 执行原生 B-rep 几何运算。</p>
+<p>现行的 17 类零件和装配都在 <a href="https://github.com/cyx3705/2026-049/blob/HEAD/z-%E9%9B%B6%E4%BB%B6%E5%BA%93/">z-零件库</a>。每类模型的 C# 文件定义建模尺寸和方法，规格表也保存在零件库。调试台保存后会单独编译模型并生成新的 STEP。</p>
+<p>首版已验证双列轴承座从 Ø20 / 60 mm 重建到 Ø25 / 84 mm，并以 STEP AP242 保留装配层级和重复实例。</p>
+<h2>从 Vulcan 生成轴承座</h2>
+<pre><code class="language-text">compago.support.twin_bearing shaft_diameter_mm=25 spacing_mm=84
+</code></pre>
+<p>两个参数的单位都是 mm，<code>spacing_mm</code> 是两列轴承的中心距。成功回执包含 STEP 路径、实测尺寸和层级统计。构建与安装候选包见<a href="https://github.com/cyx3705/2026-049/blob/HEAD/b-Office/%E7%8E%B0%E8%A1%8C%E7%BA%A6%E5%AE%9A.md">现行约定</a>。</p>
+<h2>从 Vulcan 生成梯形丝杆</h2>
+<pre><code class="language-text">compago.transmission.lead_screw diameter_mm=16 pitch_mm=4 length_mm=300 end_style=mounted
+</code></pre>
+<p>以上生成单头右旋 Tr16×4 装机丝杆。总长 300 mm，包含固定端轴伸和浮动支撑端。省略 <code>end_style</code> 则生成通丝型。加 <code>starts=2 hand=left</code> 可生成双头左旋，导程为 8 mm。回执包含 STEP 回读的螺纹尺寸、旋向、倒角和安装轴端尺寸。<a href="https://github.com/cyx3705/2026-049/blob/HEAD/b-Office/%E7%8E%B0%E8%A1%8C%E7%BA%A6%E5%AE%9A.md#%E6%A2%AF%E5%BD%A2%E4%B8%9D%E6%9D%86">规格与验收</a></p>
+<pre><code class="language-text">compago.transmission.lead_screw_nut outside_mm=26 length_mm=24
+</code></pre>
+<p>以上生成配合单头右旋 Tr16×4 丝杆的圆柱螺母，外径和总长可独立调整。梯形丝杆、梯形丝杆螺母、轴承和双列轴承座在页面中同属「传动件」。<a href="https://github.com/cyx3705/2026-049/blob/HEAD/b-Office/%E7%8E%B0%E8%A1%8C%E7%BA%A6%E5%AE%9A.md#%E6%A2%AF%E5%BD%A2%E4%B8%9D%E6%9D%86%E8%9E%BA%E6%AF%8D">螺母尺寸与验收</a></p>
+<h2>从 Vulcan 生成轴承</h2>
+<pre><code class="language-text">compago.bearing.generate type=deep_groove_ball bore_mm=25 outside_mm=52 width_mm=15 closure=shield
+compago.bearing.generate type=angular_contact_ball bore_mm=25 outside_mm=52 width_mm=15 closure=open
+compago.bearing.generate type=cylindrical_roller bore_mm=25 outside_mm=52 width_mm=15 closure=open
+compago.bearing.generate type=tapered_roller bore_mm=25 outside_mm=52 width_mm=16.25 closure=open
+compago.bearing.generate type=thrust_ball bore_mm=25 outside_mm=42 width_mm=11 closure=open
+compago.bearing.generate type=needle_roller bore_mm=25 outside_mm=42 width_mm=17 closure=open
+compago.bearing.generate type=needle_roller_rna bore_mm=25 outside_mm=37 width_mm=17 closure=open
+compago.bearing.generate type=needle_roller_hk bore_mm=25 outside_mm=32 width_mm=12 closure=open
+compago.bearing.generate type=needle_roller_k bore_mm=25 outside_mm=30 width_mm=17 closure=open
+compago.bearing.generate type=self_aligning_ball bore_mm=25 outside_mm=52 width_mm=15 closure=open
+compago.bearing.generate type=spherical_roller bore_mm=25 outside_mm=52 width_mm=18 closure=open
+compago.bearing.generate type=double_row_angular_contact_ball bore_mm=25 outside_mm=52 width_mm=20.6 closure=open
+compago.bearing.generate type=thrust_cylindrical_roller bore_mm=25 outside_mm=42 width_mm=11 closure=open
+compago.bearing.generate type=thrust_needle_roller bore_mm=25 outside_mm=42 width_mm=4 closure=open
+compago.bearing.generate type=thrust_spherical_roller bore_mm=60 outside_mm=130 width_mm=42 closure=open
+compago.bearing.generate type=double_row_deep_groove_ball bore_mm=25 outside_mm=52 width_mm=18 closure=open
+compago.bearing.generate type=cylindrical_roller_nn bore_mm=100 outside_mm=140 width_mm=40 closure=open
+compago.bearing.generate type=cylindrical_roller_nnu bore_mm=100 outside_mm=140 width_mm=40 closure=open
+compago.bearing.generate type=flanged_miniature_ball bore_mm=4 outside_mm=9 width_mm=2.5 closure=open
+compago.bearing.generate type=instrument_precision_ball bore_mm=4 outside_mm=9 width_mm=2.5 closure=open
+compago.bearing.generate type=instrument_precision_roller bore_mm=4 outside_mm=9 width_mm=2.5 closure=open
+compago.bearing.generate type=magneto_e bore_mm=10 outside_mm=28 width_mm=8 closure=open
+compago.bearing.generate type=magneto_en bore_mm=10 outside_mm=28 width_mm=8 closure=open
+</code></pre>
+<p><code>type</code> 选择截面族。<code>bore_mm</code>、<code>outside_mm</code>、<code>width_mm</code> 分别填写内径、主体外径和装配轴向尺寸，按目录校验组合。深沟球有开式、双面防尘盖、双面密封。其他截面均收录开式。输出为 STEP AP242 装配。<a href="https://github.com/cyx3705/2026-049/blob/HEAD/b-Office/%E7%8E%B0%E8%A1%8C%E7%BA%A6%E5%AE%9A.md#%E8%BD%B4%E6%89%BF%E7%A6%BB%E6%95%A3%E8%A7%84%E6%A0%BC">规格表和几何范围</a></p>
+<p>Aurora 的 Compago 只读目录页按分类列出指令、参数和输出。</p>
+<pre><code class="language-text">compago.fastener.nut diameter_mm=10 pitch_mm=1.25 type=thin
+compago.fastener.nut diameter_mm=0.6 type=micro
+compago.fastener.nut diameter_mm=10 pitch_mm=1.25 type=flange
+</code></pre>
+<p>用 <code>diameter_mm</code> 输入公称直径，按需用 <code>pitch_mm</code> 指定螺距，省略螺距时选粗牙。<code>type</code> 可选普通、薄型、微型、2 型加高、六角法兰面和尼龙锁紧。尼龙锁紧型的本体和尼龙圈一起导出为两实体装配。选项来源与模型范围见<a href="https://github.com/cyx3705/2026-049/blob/HEAD/b-Office/%E7%8E%B0%E8%A1%8C%E7%BA%A6%E5%AE%9A.md">现行约定</a>。</p>
+<h2>从 Vulcan 生成 Toolbox 平垫圈与锁紧垫圈</h2>
+<pre><code class="language-text">compago.fastener.washer type=plain_chamfer_a nominal_mm=10
+compago.fastener.washer type=lock_internal_serrated nominal_mm=2.5
+compago.fastener.washer type=lock_round_nut nominal_mm=10
+</code></pre>
+<p>所有垫圈通过 <code>type</code> 选型，尺寸只填 <code>nominal_mm</code>，支持 2.5 等小数。只填型式可列出对应公称尺寸。<a href="https://github.com/cyx3705/2026-049/blob/HEAD/b-Office/%E7%8E%B0%E8%A1%8C%E7%BA%A6%E5%AE%9A.md#%E5%9E%AB%E5%9C%88%E9%80%89%E5%9E%8B%E5%8F%82%E6%95%B0">选型参数</a> · <a href="https://github.com/cyx3705/2026-049/blob/HEAD/b-Samples/FlatLockWashers/README.md">17 种型式与 STEP 样件</a></p>
+<h2>从 Vulcan 生成 Toolbox 弹性垫圈</h2>
+<pre><code class="language-text">compago.fastener.washer type=wave_spring nominal_mm=8
+</code></pre>
+<p>在「紧固件 → 垫圈」选择型式与规格。<a href="https://github.com/cyx3705/2026-049/blob/HEAD/b-Samples/ToolboxSpringWashers/README.md">七个型式、105 项规格和 STEP 样件</a></p>
+<h2>从 Vulcan 生成挡圈</h2>
+<pre><code class="language-text">compago.fastener.ring type=e_ring nominal_mm=2.5
+compago.fastener.ring type=shaft_a nominal_mm=6
+compago.fastener.ring type=wire_lock nominal_mm=100
+</code></pre>
+<p>「紧固件 → 挡圈」收录 GB Toolbox 的 19 种型式与 683 个合法组合。先用 <code>type</code> 选型式，再用 <code>nominal_mm</code> 选公称尺寸，支持 2.5 等小数。<a href="https://github.com/cyx3705/2026-049/blob/HEAD/b-Samples/RingFamilies/README.md">型式、标准和样件</a></p>
+<h2>从 Vulcan 生成往复运动密封圈</h2>
+<pre><code class="language-text">compago.seal.generate type=FC inner_mm=40 outer_mm=48 groove_length_mm=5
+compago.seal.generate type=Y_rod inner_mm=40 outer_mm=50 groove_length_mm=6.3
+compago.seal.generate type=S inner_mm=32 outer_mm=40 groove_length_mm=10
+</code></pre>
+<p>在 Compago 页选择「密封件」。型式与安装规格共同确定自由状态截面。<a href="https://github.com/cyx3705/2026-049/blob/HEAD/b-Samples/SealFamilies/README.md">七种截面与 STEP 样件</a> · <a href="https://github.com/cyx3705/2026-049/blob/HEAD/b-Office/%E7%8E%B0%E8%A1%8C%E7%BA%A6%E5%AE%9A.md#%E5%BE%80%E5%A4%8D%E8%BF%90%E5%8A%A8%E5%AF%86%E5%B0%81%E5%9C%88">尺寸依据</a></p>
+<h2>从 Vulcan 生成 O 型圈</h2>
+<pre><code class="language-text">compago.seal.o_ring series=G inner_mm=25 cross_section_mm=2.65
+compago.seal.o_ring series=A inner_mm=16 cross_section_mm=3.55
+</code></pre>
+<p><code>series</code> 选择 A 或 G 系列，<code>inner_mm</code> 和 <code>cross_section_mm</code> 分别输入公称内径和线径。指令位于「密封件」分类，输出自由状态的单实体 STEP AP242 并回读尺寸。<a href="https://github.com/cyx3705/2026-049/blob/HEAD/b-Office/%E7%8E%B0%E8%A1%8C%E7%BA%A6%E5%AE%9A.md#o-%E5%9E%8B%E5%9C%88%E7%A6%BB%E6%95%A3%E8%A7%84%E6%A0%BC">规格与验收</a></p>
+<h2>从 Vulcan 生成螺钉与螺栓</h2>
+<pre><code class="language-text">compago.fastener.screw size=M6 length=20 head=cap
+compago.fastener.screw size=M6 length=20 head=countersunk
+compago.fastener.screw size=M10 length=60 head=hex_bolt
+</code></pre>
+<p><code>size</code> 是标准公称直径，<code>length</code> 是公称长度选项（mm），<code>head</code> 选择圆柱头、沉头、平圆头、全牙六角头、半牙六角头或六角法兰头。长度随头型和直径查表。沉头量总长，其余从头底量至杆端。各头型的标准、收录范围和几何简化见<a href="https://github.com/cyx3705/2026-049/blob/HEAD/b-Office/%E7%8E%B0%E8%A1%8C%E7%BA%A6%E5%AE%9A.md">现行约定</a>。</p>
+<h2>从 Vulcan 生成垫圈</h2>
+<pre><code class="language-text">compago.fastener.washer type=flat nominal_mm=8
+compago.fastener.washer type=large nominal_mm=8
+compago.fastener.washer type=spring nominal_mm=8
+</code></pre>
+<p><code>size</code> 选择配套螺栓的公称规格，<code>type</code> 选择平垫、大平垫或开口弹垫。各型的尺寸依据和弹垫自由状态约定见<a href="https://github.com/cyx3705/2026-049/blob/HEAD/b-Office/%E7%8E%B0%E8%A1%8C%E7%BA%A6%E5%AE%9A.md">现行约定</a>。</p>
+<h2>从 Vulcan 生成键与销</h2>
+<pre><code class="language-text">compago.fastener.key type=parallel_a width_mm=8 height_mm=7 length=40
+compago.fastener.key type=spline teeth=6 minor_diameter_mm=23 major_diameter_mm=26 width_mm=6 length=30
+compago.fastener.key type=woodruff width_mm=4 height_mm=7.5 arc_diameter_mm=19
+compago.fastener.pin type=cylindrical size=6 length=30
+</code></pre>
+<p>两条指令覆盖 SOLIDWORKS 2025 GB 库「键和销」的十个目录。矩形外花键分别填写齿数、小径、大径和单齿宽度，再选齿长。半月形键和切向键由规格确定全部尺寸。型式、标准版本、长度基准及几何简化见<a href="https://github.com/cyx3705/2026-049/blob/HEAD/b-Office/%E7%8E%B0%E8%A1%8C%E7%BA%A6%E5%AE%9A.md#%E9%94%AE%E4%B8%8E%E9%94%80%E7%A6%BB%E6%95%A3%E8%A7%84%E6%A0%BC">键销规格约定</a>，样件按型式列在<a href="https://github.com/cyx3705/2026-049/blob/HEAD/b-Samples/KeyPinFamilies/README.md">STEP 回读索引</a>。</p>
+<h2>从 Vulcan 生成铝型材</h2>
+<pre><code class="language-text">compago.profile.aluminum section=gb_4040 length_mm=300
+compago.profile.aluminum section=eu_j4040ge length_mm=300
+compago.profile.aluminum section=gb_2020 length_mm=80
+compago.profile.aluminum section=eu_4080 length_mm=80
+compago.profile.aluminum section=eu_80160 length_mm=300
+</code></pre>
+<p><code>section</code> 从 44 款商品截面中选择，<code>length_mm</code> 决定垂直下料长度。各型号由 C# 建模方法生成单实体 STEP AP242，并回读槽喉、轴向孔和截面积。<a href="https://github.com/cyx3705/2026-049/blob/HEAD/z-%E9%9B%B6%E4%BB%B6%E5%BA%93/ProfileAluminum.cs">铝型材建模方法</a> · <a href="https://github.com/cyx3705/2026-049/blob/HEAD/b-Office/%E7%8E%B0%E8%A1%8C%E7%BA%A6%E5%AE%9A.md#%E5%B7%A5%E4%B8%9A%E9%93%9D%E5%9E%8B%E6%9D%90%E6%88%AA%E9%9D%A2">型号与图纸来源</a></p>
+<h2>从 Vulcan 生成型材角码</h2>
+<pre><code class="language-text">compago.profile.bracket model=TPFE-408-4040
+compago.profile.bracket model=TPFE-408-4040 hardware=eu
+</code></pre>
+<p><code>model</code> 选择完整厂家型号。可选 <code>hardware=gb</code> 或 <code>hardware=eu</code>，按角码适用槽系为每个安装孔放置一颗螺丝和一个 T 型螺母，生成 STEP AP242 装配。省略 <code>hardware</code> 时生成单件角码。回执包含两腿安装尺寸、孔位和槽型，<code>step_path</code> 可交给四视图渲染器。<a href="https://github.com/cyx3705/2026-049/blob/HEAD/b-Office/%E7%8E%B0%E8%A1%8C%E7%BA%A6%E5%AE%9A.md#%E5%9E%8B%E6%9D%90%E8%A7%92%E7%A0%81">角码目录与图纸来源</a></p>
+<h2>从 Vulcan 生成型材 T 型螺母</h2>
+<pre><code class="language-text">compago.profile.t_nut type=gb series=30 thread_mm=5
+compago.profile.t_nut type=eu series=40 slot_mm=8 thread_mm=6
+compago.profile.t_nut type=eu series=40 slot_mm=10 thread_mm=8
+</code></pre>
+<p>选型参数分别是配套型材类别、型材系列、公称螺纹直径。同一类别和系列只有一种槽宽时可省略 <code>slot_mm</code>。回执包含 STEP、配套槽系、螺距及实测外包尺寸。<a href="https://github.com/cyx3705/2026-049/blob/HEAD/b-Office/%E7%8E%B0%E8%A1%8C%E7%BA%A6%E5%AE%9A.md#%E5%9E%8B%E6%9D%90-t-%E5%9E%8B%E8%9E%BA%E6%AF%8D">槽系与螺纹规格表</a></p>
+<h2>从 Vulcan 生成型材地脚</h2>
+<pre><code class="language-text">compago.profile.leveling_foot base_diameter_mm=60 thread_mm=12 thread_length_mm=68
+</code></pre>
+<p>输入底盘直径、公制螺纹直径和螺纹段长度，输出圆盘万向地脚 STEP AP242。装配含底盘、防滑垫、球头螺杆和锁紧螺母。实际安装端按端板或螺纹嵌件的螺纹选型。<a href="https://github.com/cyx3705/2026-049/blob/HEAD/b-Office/%E7%8E%B0%E8%A1%8C%E7%BA%A6%E5%AE%9A.md#%E5%9E%8B%E6%9D%90%E5%9C%B0%E8%84%9A">地脚规格和图纸</a></p>
+<h2>从 Vulcan 生成型材机台</h2>
+<pre><code class="language-text">compago.profile.machine_frame length_mm=2100 width_mm=850 height_mm=900 mode=fixed_bay
+compago.profile.machine_frame length_mm=2100 width_mm=850 height_mm=900 mode=proportional tabletop_screw_head=cap
+</code></pre>
+<p>外包长宽高以毫米输入，两种模式都自动加一块外沿齐平的 12 mm 桌板。每根立柱正上方有一个紧固点，<code>tabletop_screw_head</code> 默认是 <code>countersunk</code>，用 M8×25 锥形沉头螺钉。选 <code>cap</code> 时用 M8×16 圆柱头螺钉及平底沉孔。两种螺钉头顶均比桌面低 1 mm。总高量到桌板上表面。每条纵向格线两侧各设一条立柱和一个调平脚，上下两层纵横梁每个端头均带角码及紧固件。定格长默认按 800 mm 排格，定比例默认用横向柱距的 1.5 倍作为目标格长再等分。示例分别生成 8 脚和 6 脚。STEP 回执带桌板及孔尺寸、脚位、实际格距、紧固件数量和型材下料表。<a href="https://github.com/cyx3705/2026-049/blob/HEAD/b-Office/%E7%8E%B0%E8%A1%8C%E7%BA%A6%E5%AE%9A.md#%E5%9E%8B%E6%9D%90%E6%9C%BA%E5%8F%B0">机台尺寸规则</a></p>
+<h2>渲染标件三视图和轴测图</h2>
+<pre><code class="language-text">compago.render.views step_path=&quot;C:/models/part.step&quot;
+</code></pre>
+<p>接受 Compago 导出的 STEP，也可传入其他 CAD 导出的 STEP。四视图自动标出毫米坐标刻度和外包尺寸，回执同时提供数值。支持视觉的 AI 客户端可接入本地 MCP 工具 <code>compago_render_views</code>，直接接收合图。<a href="https://github.com/cyx3705/2026-049/blob/HEAD/b-Office/%E7%8E%B0%E8%A1%8C%E7%BA%A6%E5%AE%9A.md#%E6%A0%87%E4%BB%B6%E5%9B%9B%E8%A7%86%E5%9B%BE%E6%B8%B2%E6%9F%93">刻度、尺寸、MCP 配置和验证</a></p>
+<h2>本机模型调试台</h2>
+<pre><code class="language-powershell">pwsh -NoProfile -File ./b-Code/Compago/eng/Start-CompagoWorkbench.ps1 -OcctSdkRoot ./build/compago/sdk
+</code></pre>
+<p>在 Visual Studio Developer PowerShell 中启动后，打开 <a href="http://127.0.0.1:8765/">本机模型调试台</a>。按类别和指令选择样件，上方自动预览，下方编辑对应的 C# 模型源码。三维模型支持拖动和滚轮缩放。参数改动、自动保存和外部 IDE 保存都会刷新预览。<a href="https://github.com/cyx3705/2026-049/blob/HEAD/b-Office/%E7%8E%B0%E8%A1%8C%E7%BA%A6%E5%AE%9A.md#%E6%9C%AC%E6%9C%BA%E6%A8%A1%E5%9E%8B%E8%B0%83%E8%AF%95%E5%8F%B0">调试台启动与验收</a></p>
+<h2>项目入口</h2>
+<table>
+<thead>
+<tr>
+<th>入口</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="https://github.com/cyx3705/2026-049/blob/HEAD/project.manifest.json">项目清单</a></td>
+<td>模板来源、049 身份、活动目录和验证命令</td>
+</tr>
+<tr>
+<td><a href="https://github.com/cyx3705/2026-049/blob/HEAD/AGENTS.md">AI 工作合同</a></td>
+<td>冷启动读取顺序和修改边界</td>
+</tr>
+<tr>
+<td><a href="https://github.com/cyx3705/2026-049/blob/HEAD/b-Office/%E7%8E%B0%E8%A1%8C%E7%BA%A6%E5%AE%9A.md">现行约定</a></td>
+<td>长期设计共识、生成器构建及验收、原 C++ 验证方法</td>
+</tr>
+<tr>
+<td><a href="https://github.com/cyx3705/2026-049/blob/HEAD/b-Code/README.md">代码组件</a></td>
+<td>宿主适配器、C# 生成器和原验证工程</td>
+</tr>
+<tr>
+<td><a href="https://github.com/cyx3705/2026-049/blob/HEAD/b-Samples/CompagoV1/verification.txt">首版回读报告</a></td>
+<td>两套参数、实体尺寸和 STEP 装配位姿</td>
+</tr>
+<tr>
+<td><a href="https://github.com/cyx3705/2026-049/blob/HEAD/b-Samples/NutFamilies/README.md">螺母 STEP 样件</a></td>
+<td>加高、法兰和尼龙锁紧三类的 M10 粗牙与细牙</td>
+</tr>
+<tr>
+<td><a href="https://github.com/cyx3705/2026-049/blob/HEAD/b-Samples/ScrewFamilies/README.md">螺钉与螺栓 STEP 样件</a></td>
+<td>六类头型和 M1.6 小规格样件</td>
+</tr>
+<tr>
+<td><a href="https://github.com/cyx3705/2026-049/blob/HEAD/b-Samples/WasherFamilies/README.md">垫圈 STEP 样件</a></td>
+<td>M6 和 M10 的平垫、大平垫和开口弹垫</td>
+</tr>
+<tr>
+<td><a href="https://github.com/cyx3705/2026-049/blob/HEAD/b-Samples/BearingFamilies/README.md">轴承 STEP 样件</a></td>
+<td>6205、7205 和 NU 205 同尺寸截面对照，以及其他深沟球样件</td>
+</tr>
+<tr>
+<td><a href="https://github.com/cyx3705/2026-049/blob/HEAD/b-Samples/BearingTaperThrustNeedle/README.md">圆锥滚子、推力球和滚针 STEP 样件</a></td>
+<td>30205、51105 和 NA 4905，各为 25 mm 孔径</td>
+</tr>
+<tr>
+<td><a href="https://github.com/cyx3705/2026-049/blob/HEAD/b-Samples/BearingRadialNeedle/README.md">向心滚针轴承 STEP 样件</a></td>
+<td>RNA、HK、K 以 25 mm 滚针内切圆和 NA 4904 对照剖切</td>
+</tr>
+<tr>
+<td><a href="https://github.com/cyx3705/2026-049/blob/HEAD/b-Samples/BearingDoubleRow/README.md">调心球、调心滚子和双列角接触球 STEP 样件</a></td>
+<td>1205 ETN9、22205 E 和 3205 A 的同孔径剖切对照</td>
+</tr>
+<tr>
+<td><a href="https://github.com/cyx3705/2026-049/blob/HEAD/b-Samples/BearingThrustRollers/README.md">三种推力滚子轴承 STEP 样件</a></td>
+<td>81105 TN、AXK 2542 配双 AS 和 29412 E 的剖切对照</td>
+</tr>
+<tr>
+<td><a href="https://github.com/cyx3705/2026-049/blob/HEAD/b-Samples/BearingDoubleRowRadial/README.md">双列向心球及 NN、NNU STEP 样件</a></td>
+<td>4205 ATN9、NN4920、NNU4920 与挡边剖切对照</td>
+</tr>
+<tr>
+<td><a href="https://github.com/cyx3705/2026-049/blob/HEAD/b-Samples/BearingMiniatureInstrumentMagneto/README.md">凸缘微型、仪表精密及 Magneto STEP 样件</a></td>
+<td>F684、公制仪表球和 E10 的剖切对照</td>
+</tr>
+</tbody></table>
+<h2>验证模块基线</h2>
+<pre><code class="language-powershell">powershell -NoProfile -ExecutionPolicy Bypass -File .\b-Code\Test-ProjectContract.ps1 -Instantiation
+dotnet run --project .\b-Code\Compago.Tests\Compago.Tests.csproj -c Release -p:NuGetAudit=false
+</code></pre>
+<p>模块探针在临时目录验证生成指令、只读页面协议与分类取数。生成器的独立验证步骤和 NuGet 消费设计见现行约定。</p>
+<h2>保留内容</h2>
+<h3>logo与作者</h3>
+<ul>
+<li>作者：pinavia</li>
+<li><img src="https://github.com/cyx3705/2026-049/raw/HEAD/Logo.png" alt="logo"></li>
+</ul>
+<h3>学习许可与权利保留</h3>
+<ul>
+<li>本项目允许个人、学校和研究者进行非商业性的学习、研究和引用。</li>
+<li>未经著作权人书面许可，不得将项目内容用于商业开发、产品制造、商业服务、商业宣传、投标交付、毕业设计成品交付或再授权。</li>
+<li>不得删除作者、来源、版本历史和第三方许可证声明，不得将本项目或其衍生成果宣称为与作者无关的原创项目。</li>
+<li>软件源码适用 <a href="https://polyformproject.org/licenses/noncommercial/1.0.0/">PolyForm Noncommercial 1.0.0</a>；机械模型、PCB、原理图、图片、文档、Unity 工程和其他非软件资料适用 <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/">CC BY-NC-ND 4.0</a>。</li>
+<li>SE、SW、STEP/STP 及其他三维模型仅允许个人或学校进行非商业学习、评审和研究；未经著作权人书面许可，不得用于加工、打样、制造、销售、量产、投标、产品交付、商业宣传、改作或再授权。</li>
+<li>第三方组件、模板、元件库、外购件模型和工具仍受其原始许可证约束；本声明不扩大作者对第三方内容的权利。</li>
+</ul>
+<p>商业使用、产品化、公司内部长期使用、转让或排他性授权需另行取得著作权人的书面许可。</p>
+
+      </article>
+
+      <aside class="rail">
+        <details class="toc" id="toc">
+          <summary>
+            <span>目录</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg>
+          </summary>
+          <nav class="toc-list" id="toc-list" aria-label="页面目录"></nav>
+        </details>
+      </aside>
+    </div>
+
+    <p class="page-end">
+      <a href="https://cyx3705.github.io/2026-031/library/">← 返回项目库</a>
+      <a href="https://github.com/cyx3705/2026-049" rel="noopener">GitHub 仓库 ↗</a>
+    </p>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot-in">
+      <p class="foot-note">本页内容由 <a href="https://github.com/cyx3705/2026-049" rel="noopener">cyx3705/2026-049</a> 的 README 自动生成。</p>
+      <p class="foot-meta">
+        <span>OneHistory</span>
+        <span class="dot"></span>
+        <a href="https://exc0.top" rel="noopener">exc0</a>
+      </p>
+    </div>
+  </footer>
+
+  <script src="/assets/site.js?v=9513e68c"></script>
+</body>
+</html>
