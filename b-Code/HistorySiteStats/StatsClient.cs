@@ -7,8 +7,14 @@ namespace HistorySiteStats;
 
 internal sealed record Connection(string Host, string User, string KeyPath)
 {
+    public bool IsLoopbackHttp =>
+        Uri.TryCreate(Host, UriKind.Absolute, out var uri) &&
+        uri.Scheme == Uri.UriSchemeHttp &&
+        uri.Host is "127.0.0.1" or "localhost" or "172.17.0.1";
+
     public void Validate()
     {
+        if (IsLoopbackHttp) return;
         if (!Regex.IsMatch(Host, @"^[a-zA-Z0-9][a-zA-Z0-9.-]*$") ||
             !Regex.IsMatch(User, @"^[a-zA-Z0-9_][a-zA-Z0-9_-]*$"))
             throw new ArgumentException("服务器或用户名格式无效。");
@@ -24,10 +30,19 @@ internal interface IStatsTransport
 
 internal sealed class SshStatsTransport : IStatsTransport
 {
+    private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(15) };
+
     public async Task<string> FetchAsync(Connection connection, int days)
     {
         connection.Validate();
         StatsClient.ValidateDays(days);
+        if (connection.IsLoopbackHttp)
+        {
+            var url = connection.Host.TrimEnd('/') + "/admin/api/stats?days=" + days;
+            using var response = await Http.GetAsync(url).ConfigureAwait(false);
+            response.EnsureSuccessStatusCode();
+            return await response.Content.ReadAsStringAsync().ConfigureAwait(false);
+        }
         var start = new ProcessStartInfo(OperatingSystem.IsWindows() ? "ssh.exe" : "ssh")
         {
             UseShellExecute = false, CreateNoWindow = true,
