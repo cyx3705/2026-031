@@ -47,7 +47,7 @@ internal sealed class SshStatsTransport : IStatsTransport
         catch (OperationCanceledException)
         {
             try { process.Kill(entireProcessTree: true); } catch (InvalidOperationException) { }
-            throw new IOException("读取统计超时，请检查 SSH 连接和上海后台服务。");
+            throw new IOException("读取统计超时，请检查 SSH 连接和远端后台服务。");
         }
         var json = await output.ConfigureAwait(false);
         var diagnostic = await error.ConfigureAwait(false);

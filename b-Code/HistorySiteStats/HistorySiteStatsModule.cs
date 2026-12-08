@@ -3,7 +3,7 @@ using HistoryVulcan.Core.Modules;
 
 namespace HistorySiteStats;
 
-/// <summary>通过 SSH 读取 OneHistory 上海后台，在 Aurora 中显示访问数据。</summary>
+/// <summary>通过 SSH 读取 OneHistory 站点统计后台，在 Aurora 中显示访问数据。</summary>
 public sealed class HistorySiteStatsModule : IModuleContextAware
 {
     private const string Internal = "Aurora 页面内部协议，不向远端暴露";
@@ -35,12 +35,12 @@ public sealed class HistorySiteStatsModule : IModuleContextAware
             });
             r.Register(new CommandDescriptor {
                 Name = "sitestats.stats.refresh", Domain = "sitestats", CommandClass = "stats",
-                Summary = "读取上海统计并刷新页面", Example = "sitestats.stats.refresh days=14",
+                Summary = "读取站点统计并刷新页面", Example = "sitestats.stats.refresh days=14",
                 Parameters = [Days()],
                 Handler = async c => {
                     try {
                         var requested = int.Parse(c.GetString("days") ?? "14");
-                        c.Progress?.Report("正在通过 SSH 读取上海统计…");
+                        c.Progress?.Report("正在通过 SSH 读取站点统计…");
                         var data = await client.ReadAsync(requested, force: true);
                         days = requested;
                         await RefreshPage();
@@ -50,9 +50,9 @@ public sealed class HistorySiteStatsModule : IModuleContextAware
             });
             r.Register(new CommandDescriptor {
                 Name = "sitestats.stats.get", Domain = "sitestats", CommandClass = "stats", Readonly = true,
-                Summary = "查询上海服务器已记录的访问统计", Example = "sitestats.stats.get days=14", Parameters = [Days()],
+                Summary = "查询已配置服务器的访问统计", Example = "sitestats.stats.get days=14", Parameters = [Days()],
                 Handler = async c => {
-                    try { return CommandResult.Ok("上海服务器访问统计", await client.ReadAsync(int.Parse(c.GetString("days") ?? "14"))); }
+                    try { return CommandResult.Ok("站点服务器访问统计", await client.ReadAsync(int.Parse(c.GetString("days") ?? "14"))); }
                     catch (Exception e) { return CommandResult.Fail(e.Message); }
                 },
             });

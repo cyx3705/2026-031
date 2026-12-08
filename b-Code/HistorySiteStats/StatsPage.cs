@@ -28,7 +28,7 @@ internal static class StatsPage
                         new { kind = "button", text = "刷新数据", action = "sitestats.refresh" },
                     } },
                 } },
-                Text("仅显示上海服务器已记录的访问。首页迁至 GitHub Pages 后的新访问尚未接入此数据源；独立 IP 不等于人数。"),
+                Text("仅显示当前已配置统计服务器（如英国服务器）的访问记录，已过滤爬虫与无样式脚本；独立 IP 不等于真实人数。"),
                 new { type = "barChart", id = "sitestats-trend", text = "每日访问趋势（北京时间）",
                     dataSource = new { command = "sitestats.ui.data", args = new { view = "daily" } },
                     columns = new[] { new { key = "date", title = "日期" }, new { key = "views", title = "访问量" }, new { key = "ips", title = "独立 IP" } } },
