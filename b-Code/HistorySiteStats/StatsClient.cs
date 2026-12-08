@@ -28,7 +28,7 @@ internal sealed class SshStatsTransport : IStatsTransport
     {
         connection.Validate();
         StatsClient.ValidateDays(days);
-        var start = new ProcessStartInfo("ssh.exe")
+        var start = new ProcessStartInfo(OperatingSystem.IsWindows() ? "ssh.exe" : "ssh")
         {
             UseShellExecute = false, CreateNoWindow = true,
             RedirectStandardOutput = true, RedirectStandardError = true,
