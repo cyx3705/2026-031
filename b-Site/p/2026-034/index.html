@@ -85,7 +85,7 @@
 </tr>
 <tr>
 <td>指令域</td>
-<td><code>strenua</code>（约 90 条）</td>
+<td><code>strenua</code>（103 条）</td>
 </tr>
 <tr>
 <td>调用方式</td>
@@ -106,7 +106,7 @@
 </tbody></table>
 <h2>AI 怎么用</h2>
 <ol>
-<li><strong>查说明书</strong>：<code>diana.docs.catalog</code> → <code>diana.docs.read domain=strenua</code>。参数、例子、回执字段都在注册自描述里（宿主 6.1.0 起没有消费文档），本 README 只列指令做什么。</li>
+<li><strong>查说明书</strong>：列目录用 <code>vulcan.command.list domain=strenua</code>，按需查具体参数按点名调 <code>diana.docs.read command=&lt;完整指令&gt;</code>。参数、例子、回执字段都在注册自描述里（宿主 6.1.0 起没有消费文档），本 README 只列指令做什么。</li>
 <li><strong>先看后改</strong>：出图前 <code>model.info</code> / <code>asm.list</code> 读模型；改图前 <code>check.svg</code>（图纸读成带编号的 SVG）、<code>view.list</code>、<code>dim.list</code> 拿到视图名、注解名和边 / 孔编号，再按编号寻址修改。</li>
 <li><strong>大粒度起稿，细粒度修</strong>：<code>onekey.*</code> 出初稿（回执末尾带本类修正要点，必须照着修完）→ <code>dim.*</code>、<code>tol.*</code>、<code>tech.*</code>、<code>view.move</code> 逐处修 → <code>check.*</code> 验收。</li>
 <li><strong>长指令</strong>：经 MCP 调用最多 40 秒先回「还在执行」，指令接着跑；用 <code>strenua.quick.last</code> 取完整回执（完成即返回，最多等 40 秒）。</li>
@@ -163,7 +163,7 @@
 <tr>
 <td><code>asm.insert</code> / <code>asm.move</code></td>
 <td></td>
-<td>按「零件原点落点 <code>at=</code> + 三根轴朝向 <code>axes=X,-Z,Y</code>」直接写变换摆位，默认固定、不加配合</td>
+<td>按「零件原点落点 <code>at=</code> + 三根轴朝向 <code>axes=X,-Z,Y</code>」直接写变换摆位，默认固定、不加配合；<code>asm.insert</code> 现支持 <code>.SLDPRT</code> / <code>.SLDASM</code> 与 <code>.STEP</code> / <code>.STP</code>（自动导入并另存进总装目录「标准件」）</td>
 </tr>
 <tr>
 <td><code>asm.delete</code></td>
@@ -199,6 +199,19 @@
 <tr>
 <td><code>mymooo.remove</code></td>
 <td>按零部件名删顶层零部件；<code>files=是</code> 再删「外购件」里不再被引用的文件</td>
+</tr>
+</tbody></table>
+<h3>Compago 标准件插入（2.1.0）</h3>
+<table>
+<thead>
+<tr>
+<th>指令</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>compago.insert</code></td>
+<td>经总线调用 <code>compago.*</code> 生成参数化标准件/装配体 STEP，导入并另存进总装目录「标准件」，按零件原点与 <code>axes=</code>/<code>matrix=</code> 插进当前总装</td>
 </tr>
 </tbody></table>
 <h3>文档与属性</h3>

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-Hans" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>2026-053 NomosBattle (`2026-053`) · OneHistory</title>
+  <meta name="description" content="Nomos 对战视频生成、实时导演">
+  <meta name="color-scheme" content="dark light">
+  <link rel="icon" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css?v=0c7adad3">
+  <script>
+    (function () {
+      var t; try { t = localStorage.getItem("oh-theme"); } catch (e) {}
+      if (t !== "light" && t !== "dark") {
+        t = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+      }
+      document.documentElement.setAttribute("data-theme", t);
+      document.documentElement.classList.add("js");
+    })();
+  </script>
+</head>
+<body class="is-doc">
+  <a class="skip" href="#doc">跳到正文</a>
+
+  <header class="nav">
+    <div class="wrap nav-in">
+      <a class="nav-logo" href="https://cyx3705.github.io/2026-031/" aria-label="OneHistory 首页">
+        <img class="logo logo-light" src="/assets/logo.png" alt="OneHistory">
+        <img class="logo logo-dark" src="/assets/logo-dark.png" alt="OneHistory">
+      </a>
+      <span class="grow"></span>
+      <a class="nav-link" href="https://cyx3705.github.io/2026-031/">作品</a>
+      <a class="nav-link" href="https://cyx3705.github.io/2026-031/library/">项目库</a>
+      <a class="nav-link" href="https://github.com/cyx3705/2026-053" rel="noopener">GitHub</a>
+      <button type="button" id="theme" class="icon-btn" aria-label="切换深浅色" title="切换深浅色">
+        <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.6M12 18.8v2.6M2.6 12h2.6M18.8 12h2.6M5.4 5.4l1.9 1.9M16.7 16.7l1.9 1.9M18.6 5.4l-1.9 1.9M7.3 16.7l-1.9 1.9"/></svg>
+        <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.2A8.2 8.2 0 0 1 9.8 4a8.4 8.4 0 1 0 10.2 10.2z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="wrap page">
+    <nav class="crumb" aria-label="面包屑">
+      <a href="https://cyx3705.github.io/2026-031/library/">项目库</a>
+      <span class="sep">/</span>
+      <span class="id">2026-053</span>
+      <span class="crumb-name">NomosBattle (`2026-053`)</span>
+    </nav>
+
+    <div class="page-grid">
+      <article class="doc" id="doc">
+<h1>NomosBattle (<code>2026-053</code>)</h1>
+<blockquote>
+<p>Nomos 对战视频生成、实时导演、三步停战仲裁与 B 站投稿工作流项目（从 <code>2026-047-Nomos</code> 拆分独立）。</p>
+</blockquote>
+<h2>目录结构</h2>
+<ul>
+<li><code>b-code-求解器/</code>：CUDA 战线推进求解器（<code>frontline_cuda.cu</code>）与战线阻力场原生可执行文件（<code>NomosBattleField.exe</code>：<code>frontline.landscape</code> / <code>frontline.grid</code>）。</li>
+<li><code>b-code-对战视频/</code>：战线模型、编译运行时、实时导演、停战仲裁 Python 几何引擎（<code>Settlement.py</code>）、对战 HTTP/MCP 逻辑与对战前端图层。</li>
+<li><code>b-code-对战宿主/</code>：组合 <code>../2026-052-NomosCore</code> 空间底座与 <code>b-code-对战视频</code> 的工作流宿主（默认端口 <code>8053</code>）、Playwright + FFmpeg 离线多路并发导出、控制台 UI、B 站投稿与 MCP 服务。</li>
+<li><code>b-Data/</code>：Junction 只读挂载 <code>../2026-050-NomosData/b-Data</code>。</li>
+<li><code>z-BGM/</code>：对战配乐库与索引。</li>
+<li><code>z-MapLab账号/</code> 与 <code>b-Office/国家对战架空剧本选题库.md</code>：创作账号资料与选题库。</li>
+<li><code>z-剧本与视频导出/</code>：新成片与剧本导出目录。</li>
+</ul>
+<h2>常用命令</h2>
+<pre><code class="language-powershell"># 构建原生求解器、打包全部 Worker 与宿主
+npm run build:field
+npm run build
+
+# 全量校验与端到端测试
+npm run verify
+
+# 启动对战查看器宿主 (默认 http://127.0.0.1:8053)
+npm run run
+# 或: powershell -NoProfile -ExecutionPolicy Bypass -File .\b-code-对战宿主\Run-Web.ps1
+</code></pre>
+
+      </article>
+
+      <aside class="rail">
+        <details class="toc" id="toc">
+          <summary>
+            <span>目录</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg>
+          </summary>
+          <nav class="toc-list" id="toc-list" aria-label="页面目录"></nav>
+        </details>
+      </aside>
+    </div>
+
+    <p class="page-end">
+      <a href="https://cyx3705.github.io/2026-031/library/">← 返回项目库</a>
+      <a href="https://github.com/cyx3705/2026-053" rel="noopener">GitHub 仓库 ↗</a>
+    </p>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot-in">
+      <p class="foot-note">本页内容由 <a href="https://github.com/cyx3705/2026-053" rel="noopener">cyx3705/2026-053</a> 的 README 自动生成。</p>
+      <p class="foot-meta">
+        <span>OneHistory</span>
+        <span class="dot"></span>
+        <a href="https://exc0.top" rel="noopener">exc0</a>
+      </p>
+    </div>
+  </footer>
+
+  <script src="/assets/site.js?v=9513e68c"></script>
+</body>
+</html>
