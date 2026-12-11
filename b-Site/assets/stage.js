@@ -13,9 +13,10 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 
 const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-const loader = new GLTFLoader();
+const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 const files = new Map();                       // 同一个 GLB 只下载一次
 
 /** 一轮拆装的时间表（秒）：装好停 → 拆开 → 拆开停 → 装回 → 装好停 */
@@ -77,6 +78,10 @@ function loadFile(file, onProgress) {
     files.set(file, new Promise((ok, fail) => loader.load(file, ok, onProgress, fail)));
   }
   return files.get(file);
+}
+
+export function preload(file) {
+  return loadFile(file).catch(() => {});
 }
 
 /**

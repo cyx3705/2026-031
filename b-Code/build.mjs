@@ -410,6 +410,7 @@ const showHtml = showTpl
   .replaceAll("/*__LEAD__*/", esc(sc.lead))
   .replaceAll("/*__COUNT__*/", String(cards.length))
   .replaceAll("/*__BUILT__*/", new Date().toISOString().slice(0, 10))
+  .replace("/*__HERO_PRELOAD__*/", hero.length ? `<link rel="preload" as="fetch" crossorigin href="${hero[0].file}">` : "")
   .replace("/*__HERO__*/", () => JSON.stringify(toClient(hero)).replace(/</g, "\\u003c"))
   .replace("/*__SHELF__*/", () => JSON.stringify(toClient(shelf)).replace(/</g, "\\u003c"))
   .replace("<!--__SLIDES__-->", () => hero.map(slideHtml).join(""))
@@ -456,5 +457,5 @@ for (const p of projects) {
   n++;
 }
 console.log(`写入 ${n} 个说明页`);
-await splitHosting();
+if (!process.argv.includes('--no-split')) await splitHosting();
 console.log("完成。");

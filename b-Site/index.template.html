@@ -12,7 +12,6 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/assets/site.css">
-  <link rel="modulepreload" href="/assets/vendor/three-0.170.0/build/three.module.min.js">
   <script>
     // 以前首页就是项目库，别人分享出去的 /?q=… 筛选链接转到新地址
     if (/[?&](q|g)=/.test(location.search)) location.replace("/library/" + location.search + location.hash);
@@ -34,6 +33,13 @@
       }
     }
   </script>
+  <link rel="modulepreload" href="/assets/stage.js">
+  <link rel="modulepreload" href="/assets/vendor/three-0.170.0/build/three.module.min.js">
+  <link rel="modulepreload" href="/assets/vendor/three-0.170.0/examples/jsm/loaders/GLTFLoader.js">
+  <link rel="modulepreload" href="/assets/vendor/three-0.170.0/examples/jsm/controls/OrbitControls.js">
+  <link rel="modulepreload" href="/assets/vendor/three-0.170.0/examples/jsm/utils/BufferGeometryUtils.js">
+  <link rel="modulepreload" href="/assets/vendor/three-0.170.0/examples/jsm/libs/meshopt_decoder.module.js">
+  /*__HERO_PRELOAD__*/
 </head>
 <body class="is-show">
   <a class="skip" href="#works">跳到代表作品</a>
@@ -150,7 +156,7 @@
 
   <script src="/assets/site.js"></script>
   <script type="module">
-    import { Stage, CYCLE } from "/assets/stage.js";
+    import { Stage, CYCLE, preload } from "/assets/stage.js";
 
     // 由 b-Code/build.mjs 根据 site.config.json 的 showcase.hero / showcase.models 生成，请勿手改
     const HERO = /*__HERO__*/;
@@ -166,7 +172,7 @@
     if (HERO.length) {
       const slides = document.querySelectorAll(".slide");
       const dots = document.querySelectorAll(".dot-btn");
-      let cur = 0, held = false;
+      let cur = 0, held = false, prefetched = false;
 
       const hero = new Stage($("hero-stage"), {
         onProgress: loadBar($("hero-load")),
@@ -181,7 +187,11 @@
         cur = i;
         slides.forEach((s, j) => { s.classList.toggle("is-on", j === i); s.hidden = j !== i; });
         dots.forEach((d, j) => { d.classList.toggle("is-on", j === i); d.style.setProperty("--p", 0); });
-        hero.show(HERO[i]);
+        const ready = hero.show(HERO[i]);
+        if (!prefetched && HERO.length > 1) {
+          prefetched = true;
+          ready.then(() => HERO.slice(1).forEach((m) => preload(m.file)));
+        }
       }
 
       dots.forEach((d, i) => d.addEventListener("click", () => { held = false; go(i); }));

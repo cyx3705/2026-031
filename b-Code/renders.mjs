@@ -130,13 +130,14 @@ const PAGE = `<!doctype html><html><body style="margin:0;background:transparent"
 <script type="module">
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 const W = ${W * SS}, H = ${H * SS};
 const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
 r.setSize(W, H); r.setClearColor(0, 0); document.body.appendChild(r.domElement);
 // up：模型哪根轴朝上。y = 网页默认；z = 多数 CAD 默认；-y = 导出时上下颠倒（如 2026-001）
 const UP = { y: [0, 0], z: [-Math.PI / 2, 0], "-y": [Math.PI, 0], "-z": [Math.PI / 2, 0] };
 window.render = async (file, up, view, margin) => {
-  const root = (await new GLTFLoader().loadAsync(file)).scene;
+  const root = (await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(file)).scene;
   root.rotation.x = (UP[up] || UP.y)[0];
   root.traverse((o) => { if (o.isMesh) o.material = new THREE.MeshStandardMaterial({ color: o.material.color || 0xffffff, roughness: 0.7, metalness: 0, side: THREE.DoubleSide }); });
   root.updateMatrixWorld(true);

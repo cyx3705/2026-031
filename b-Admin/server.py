@@ -16,6 +16,52 @@ VISIT_FILE = os.environ.get('OHSITE_VISIT_FILE', '/var/lib/onehistory/visits.jso
 TZ = dt.timezone(dt.timedelta(hours=8))
 LOCK = threading.Lock()
 CACHE = (0, None)
+BOT_TOKENS = (
+    'bot', 'spider', 'crawler', 'curl/', 'python-', 'headless', 'wget/',
+    'censys', 'xpanse', 'palo alto', 'infrawatch', 'zgrab', 'forestengine',
+    'cyberconvoy', 'internetmeasurement', 'internet-measurement',
+    'nuclei', 'masscan', 'nmap', 'nikto', 'sqlmap', 'gobuster', 'dirbuster',
+    'httpx', 'go-http-client', 'okhttp/', 'java/', 'axios/', 'node-fetch',
+    'undici', 'ruby', 'perl', 'asus_x00td', 'chrome/359.',
+    'criminalip', 'research-scanner',
+)
+PROBE_PREFIXES = ('/.env', '/.git', '/.aws', '/.anthropic', '/.ds_store', '/wp-admin', '/wp-login', '/geoserver', '/cwbase', '/bin/screenconnect')
+PROBE_EXACT = ('/config.json', '/v1/models', '/v1/completions', '/v1/embeddings', '/get', '/explicit_not_exist_path', '/dr0v', '/remote/info', '/ws')
+CORE_ASSET_PATHS = (
+    '/assets/site.css',
+    '/assets/onehistory-colors.css',
+    '/assets/onehistory-typography.css',
+)
+# Known headless-rendering crawler subnets (e.g. 59.82.83.* / 59.82.135.*).
+CRAWLER_IP_PREFIXES = ('59.82.',)
+
+
+def is_bot_agent(agent):
+    """Return True if the User-Agent is empty or matches known bots/scanners."""
+    low = (agent or '').strip().lower()
+    if not low or low in ('mozilla/5.0', 'mozilla/5.0 (compatible)') or low.endswith(') chrome/126'):
+        return True
+    return any(token in low for token in BOT_TOKENS)
+
+
+def is_crawler_ip(ip):
+    """Return True if IP belongs to a known headless-rendering crawler subnet."""
+    return (ip or '').startswith(CRAWLER_IP_PREFIXES)
+
+
+def is_probe_path(path, status):
+    """Return True if a 403/404/405 request targets a known scanner/vulnerability path."""
+    low = (path or '').lower()
+    if status == 403 and low.startswith('/admin'):
+        return True
+    if status not in (403, 404, 405):
+        return False
+    return low.startswith(PROBE_PREFIXES) or low in PROBE_EXACT
+
+
+def is_core_asset(path):
+    """Return True if path is a core stylesheet loaded by real browsers."""
+    return (path or '').lower() in CORE_ASSET_PATHS
 
 
 def summarize(pattern, count=14, today=None):
@@ -24,7 +70,11 @@ def summarize(pattern, count=14, today=None):
     days = {d: {'views': 0, 'ips': set(), 'bots': 0} for d in dates}
     pages, sources, browsers, recent = collections.Counter(), collections.Counter(), collections.Counter(), []
     ips = set()
+    scanner_ips = set()
+    asset_ips = set()
+    candidates = []
     for filename in glob.glob(pattern) + [VISIT_FILE]:
+        from_collect = filename == VISIT_FILE
         opener = gzip.open if filename.endswith('.gz') else open
         try:
             with opener(filename, 'rt', encoding='utf-8', errors='replace') as stream:
@@ -33,29 +83,38 @@ def summarize(pattern, count=14, today=None):
                         row = json.loads(line)
                         day = dt.datetime.fromisoformat(row['time']).astimezone(TZ).date().isoformat()
                         path = urlsplit(row['path']).path
-                        if day not in days or row.get('method') != 'GET' or int(row.get('status', 0)) not in (200, 304):
-                            continue
-                        if path.startswith(('/admin', '/assets/', '/.')) or pathlib.PurePosixPath(path).suffix not in ('', '.html'):
-                            continue
-                        agent = row.get('agent', '').lower()
-                        source = urlsplit(row.get('referer', '')).hostname or '直接访问'
-                        bot = any(s in agent for s in ('bot', 'spider', 'crawler', 'curl/', 'python-', 'headless', 'wget/'))
-                        if bot:
-                            days[day]['bots'] += 1
+                        if day not in days:
                             continue
                         ip = row['ip']
-                        days[day]['views'] += 1
-                        days[day]['ips'].add(ip)
-                        ips.add(ip)
-                        pages[path] += 1
-                        sources[source] += 1
-                        browser = next((name for key, name in [('edg/', 'Edge'), ('firefox/', 'Firefox'), ('chrome/', 'Chrome'), ('safari/', 'Safari')] if key in agent), '其他')
-                        browsers[browser] += 1
-                        recent.append({'time': row['time'], 'path': path, 'browser': browser})
+                        method = row.get('method')
+                        status = int(row.get('status', 0))
+                        if is_probe_path(path, status):
+                            scanner_ips.add((day, ip))
+                        if method != 'GET' or status not in (200, 304):
+                            continue
+                        if not from_collect and is_core_asset(path):
+                            asset_ips.add((day, ip))
+                        if path.startswith(('/admin', '/assets/', '/.')) or pathlib.PurePosixPath(path).suffix not in ('', '.html'):
+                            continue
+                        source = urlsplit(row.get('referer', '')).hostname or '直接访问'
+                        candidates.append((day, ip, path, row.get('agent', ''), source, row['time'], from_collect))
                     except (ValueError, KeyError, TypeError, AttributeError):
                         continue
         except (FileNotFoundError, OSError, EOFError):
             continue
+    for day, ip, path, raw_agent, source, timestamp, from_collect in candidates:
+        agent = raw_agent.lower()
+        if is_bot_agent(raw_agent) or is_crawler_ip(ip) or (day, ip) in scanner_ips or (not from_collect and (day, ip) not in asset_ips):
+            days[day]['bots'] += 1
+            continue
+        days[day]['views'] += 1
+        days[day]['ips'].add(ip)
+        ips.add(ip)
+        pages[path] += 1
+        sources[source] += 1
+        browser = next((name for key, name in [('edg/', 'Edge'), ('firefox/', 'Firefox'), ('chrome/', 'Chrome'), ('safari/', 'Safari')] if key in agent), '其他')
+        browsers[browser] += 1
+        recent.append({'time': timestamp, 'path': path, 'browser': browser})
     daily = [{'date': d, 'views': v['views'], 'ips': len(v['ips']), 'bots': v['bots']} for d, v in days.items()]
     return {'updated': dt.datetime.now(TZ).isoformat(), 'daily': daily,
             'totals': {'views': sum(d['views'] for d in daily), 'ips': len(ips), 'bots': sum(d['bots'] for d in daily)},
@@ -74,7 +133,7 @@ class Handler(BaseHTTPRequestHandler):
             if not isinstance(path, str) or not path.startswith('/2026-031/') or '?' in path or '#' in path or len(path) > 500: raise ValueError()
             if pathlib.PurePosixPath(path).suffix not in ('', '.html') or path.startswith('/2026-031/admin'): raise ValueError()
             ua = self.headers.get('User-Agent', '')
-            if any(s in ua.lower() for s in ('bot', 'spider', 'crawler', 'curl/', 'python-', 'headless', 'wget/')):
+            if is_bot_agent(ua):
                 self.send_response(204); self.end_headers(); return
             row = {'time': dt.datetime.now(TZ).isoformat(), 'ip': self.client_address[0], 'method': 'GET', 'status': 200, 'path': path, 'referer': body.get('referrer', ''), 'agent': ua}
             os.makedirs(os.path.dirname(VISIT_FILE), exist_ok=True)
@@ -120,4 +179,4 @@ class Handler(BaseHTTPRequestHandler):
 
 
 if __name__ == '__main__':
-    ThreadingHTTPServer(('127.0.0.1', 18731), Handler).serve_forever()
+    ThreadingHTTPServer((os.environ.get('OHSITE_BIND_HOST', '127.0.0.1'), 18731), Handler).serve_forever()

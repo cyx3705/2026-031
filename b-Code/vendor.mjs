@@ -10,7 +10,8 @@ export async function generateVendor() {
   if (version !== '0.170.0') throw new Error(`请同步更新首页 importmap 的 Three.js 版本：${version}`);
   const target = path.join(root, 'b-Site/assets/vendor/three-0.170.0');
   for (const file of ['build/three.module.min.js', 'examples/jsm/loaders/GLTFLoader.js',
-    'examples/jsm/controls/OrbitControls.js', 'examples/jsm/utils/BufferGeometryUtils.js', 'LICENSE']) {
+    'examples/jsm/controls/OrbitControls.js', 'examples/jsm/utils/BufferGeometryUtils.js',
+    'examples/jsm/libs/meshopt_decoder.module.js', 'LICENSE']) {
     const dest = path.join(target, file);
     await mkdir(path.dirname(dest), { recursive: true });
     await copyFile(path.join(source, file), dest);
