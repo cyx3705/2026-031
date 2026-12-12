@@ -58,7 +58,7 @@
 <p>Nomos 项目的离线 GIS 数据采集、历史疆界编译、全球场构建与数据校验仓库。</p>
 </blockquote>
 <p>项目编号：<code>2026-050</code>。继承模板：<code>0000-001-AIReady</code>。</p>
-<p>本项目从 <code>2026-047-Nomos</code> 拆分独立而来，专门承担重体量的上游原始资料归档（<code>b-Data/源数据/</code>）、Python 离线构图/编译管线（<code>b-Code/</code>）以及编译后的本地运行数据包（<code>b-Data/</code>）。地图引擎、WebGL 渲染、战线推演与视频导播留在 <code>2026-047-Nomos</code>，通过目录联接或 <code>NOMOS_DATA_DIR</code> 只读消费本项目产出的 <code>b-Data/</code>。</p>
+<p>本项目从 <code>2026-047-Nomos</code> 拆分独立而来，专门承担重体量的上游原始资料归档（<code>b-Data/源数据/</code>）、Python 离线构图/编译管线（<code>b-Code/</code>）以及编译后的本地运行数据包（<code>b-Data/</code>）。地图引擎与共享地图服务由 <code>2026-052-NomosCore</code> 提供，历史制图和地形超分由 <code>2026-051-NomosStudio</code> 提供，对战推演与导播由 <code>2026-053-NomosBattle</code> 提供。各运行项目只读访问本项目产出的 <code>b-Data/</code>。</p>
 <h2>目录结构</h2>
 <table>
 <thead>

@@ -63,11 +63,12 @@
 <li><strong>历史地图视频</strong>：历史项目校验、时间轴/月度事件回放、<code>120m</code> 地形超分推理与训练，以及正片项目（如 <code>z-正片/1-美国西进/</code>）。</li>
 <li><strong>制图小工具</strong>：全境单帧海报渲染（<code>Render-Map.ts</code>）。</li>
 </ol>
-<p>渲染与地图底座完全通过 HTTP / 浏览器服务调用运行中的 <code>2026-047-Nomos</code>（默认 <code>http://127.0.0.1:8047</code>，可通过 <code>NOMOS_URL</code> 覆盖）；数据通过 <code>NOMOS_DATA_DIR</code>（默认同级 <code>../2026-050-NomosData/b-Data</code>）只读访问。</p>
+<p>历史疆界读取 <code>2026-052-NomosCore</code>（默认 <code>http://127.0.0.1:8047</code>，由 <code>NOMOS_URL</code> 覆盖）。全境单帧出图使用 <code>2026-053-NomosBattle</code>（默认 <code>http://127.0.0.1:8053</code>，由 <code>NOMOS_RENDER_URL</code> 或命令行 <code>--port</code> 覆盖）。数据通过 <code>NOMOS_DATA_DIR</code>（默认同级 <code>../2026-050-NomosData/b-Data</code>）只读访问。</p>
 <h2>快速命令</h2>
 <pre><code class="language-powershell">npm --prefix b-Code run check
 npm --prefix b-Code test
-# 需先在 2026-047-Nomos 启动 Web 服务 (http://127.0.0.1:8047)
+# 全境出图前启动 2026-053-NomosBattle（默认 8053）
+npm --prefix b-Code run build
 npm --prefix b-Code run render:map -- --country ITA --dusk
 </code></pre>
 <h2>验证</h2>

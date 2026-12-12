@@ -55,8 +55,14 @@
       <article class="doc" id="doc">
 <h1>2026-049 Compago</h1>
 <p>Compago 是 OneHistory 的个人代码化零件与结构库，继承 <code>0000-002-ModuleReady</code>。C# 保存零件生成和参数化装配规则，OCCT 执行原生 B-rep 几何运算。</p>
-<p>现行的 25 类生成指令与对应 C# 零件/装配源码都在 <a href="https://github.com/cyx3705/2026-049/blob/HEAD/z-%E9%9B%B6%E4%BB%B6%E5%BA%93/">z-零件库</a>。每类模型的 C# 文件定义建模尺寸和方法，规格表也保存在零件库。调试台保存后会单独编译模型并生成新的 STEP。</p>
+<p>现行的 26 类生成指令对应的 C# 零件/装配源码位于 <a href="https://github.com/cyx3705/2026-049/blob/HEAD/z-%E9%9B%B6%E4%BB%B6%E5%BA%93/">z-零件库</a>。每类模型的 C# 文件定义建模尺寸和方法，规格表也保存在零件库。调试台保存后会单独编译模型并生成新的 STEP。</p>
 <p>首版已在 <a href="https://github.com/cyx3705/2026-049/blob/HEAD/z-%E9%9B%B6%E4%BB%B6%E5%BA%93/TwinBearingSupport.cs">TwinBearingSupport.cs</a> 验证双列轴承座从 Ø20 / 60 mm 重建到 Ø25 / 84 mm，并以 STEP AP242 保留装配层级和重复实例；现已将轴承座指令全面升级为全系列标准件轴承座。</p>
+<h2>从 Vulcan 生成轴</h2>
+<pre><code class="language-text">compago.transmission.shaft segments=20x25,30x50,24:16x20 bore_mm=8 start_chamfer_mm=1 end_chamfer_mm=0.5 keyways=4:14:5:2,42:20:8:3:90 shoulder_fillets=1:1,2:0.6
+</code></pre>
+<p>用逗号按顺序添加轴段。<code>20x25</code> 表示 Ø20、长 25 mm 的圆柱段，<code>24:16x20</code> 表示从 Ø24 渐缩到 Ø16、长 20 mm 的锥段。相邻段直径不同会形成台阶，插入一小段较细的圆柱可形成环槽。以上示例生成长 95 mm、通孔 Ø8 的空心轴，两端倒角分别为 1 mm 和 0.5 mm。</p>
+<p><code>keyways</code> 按 <code>起点Z:总长:宽:深[:周向角度]</code> 逐槽填写。示例的第二个槽从 Z=42 mm 开始，长 20、宽 8、深 3 mm，位于 90° 方向。角度从 +X 向 +Y 增大，默认 0°。<code>shoulder_fillets</code> 按 <code>段号:半径</code> 指定该段与下一段之间的轴肩根部圆角。<code>1:1,2:0.6</code> 分别在前两个轴肩设置 R1 和 R0.6。</p>
+<p>只填 <code>segments=20x80</code> 可生成 Ø20、长 80 mm 的实心直轴。也可以在本机模型调试台的「传动件 → 轴」里修改参数并预览三维模型。<a href="https://github.com/cyx3705/2026-049/blob/HEAD/b-Office/%E7%8E%B0%E8%A1%8C%E7%BA%A6%E5%AE%9A.md#%E8%87%AA%E5%AE%9A%E4%B9%89%E8%BD%B4">轴段与验收</a></p>
 <h2>从 Vulcan 生成轴承座</h2>
 <pre><code class="language-text">compago.support.twin_bearing model=UCP205 include_bearing=true end_cover=none
 compago.support.twin_bearing model=SN506 include_bearing=true end_cover=closed
