@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="zh-Hans" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>2026-052 NomosCore (2026-052) · OneHistory</title>
+  <meta name="description" content="纯净二维连续场地图底座与极轻独立宿主">
+  <meta name="color-scheme" content="dark light">
+  <link rel="icon" href="/assets/favicon.png">
+  <link rel="apple-touch-icon" href="/assets/apple-touch.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/site.css?v=0c7adad3">
+  <script>
+    (function () {
+      var t; try { t = localStorage.getItem("oh-theme"); } catch (e) {}
+      if (t !== "light" && t !== "dark") {
+        t = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+      }
+      document.documentElement.setAttribute("data-theme", t);
+      document.documentElement.classList.add("js");
+    })();
+  </script>
+</head>
+<body class="is-doc">
+  <a class="skip" href="#doc">跳到正文</a>
+
+  <header class="nav">
+    <div class="wrap nav-in">
+      <a class="nav-logo" href="https://cyx3705.github.io/2026-031/" aria-label="OneHistory 首页">
+        <img class="logo logo-light" src="/assets/logo.png" alt="OneHistory">
+        <img class="logo logo-dark" src="/assets/logo-dark.png" alt="OneHistory">
+      </a>
+      <span class="grow"></span>
+      <a class="nav-link" href="https://cyx3705.github.io/2026-031/">作品</a>
+      <a class="nav-link" href="https://cyx3705.github.io/2026-031/library/">项目库</a>
+      <a class="nav-link" href="https://github.com/cyx3705/2026-052" rel="noopener">GitHub</a>
+      <button type="button" id="theme" class="icon-btn" aria-label="切换深浅色" title="切换深浅色">
+        <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.6M12 18.8v2.6M2.6 12h2.6M18.8 12h2.6M5.4 5.4l1.9 1.9M16.7 16.7l1.9 1.9M18.6 5.4l-1.9 1.9M7.3 16.7l-1.9 1.9"/></svg>
+        <svg class="i-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.2A8.2 8.2 0 0 1 9.8 4a8.4 8.4 0 1 0 10.2 10.2z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="wrap page">
+    <nav class="crumb" aria-label="面包屑">
+      <a href="https://cyx3705.github.io/2026-031/library/">项目库</a>
+      <span class="sep">/</span>
+      <span class="id">2026-052</span>
+      <span class="crumb-name">NomosCore (2026-052)</span>
+    </nav>
+
+    <div class="page-grid">
+      <article class="doc" id="doc">
+<h1>NomosCore (2026-052)</h1>
+<blockquote>
+<p>纯净二维连续场地图底座与极轻独立宿主。仅负责空间真值查询、全 10 类连续/矢量场 WebGL2 渲染、以及极简模式热挂托管。</p>
+</blockquote>
+<h2>架构分层</h2>
+<ol>
+<li><strong>底座层（严禁反向依赖宿主）</strong><ul>
+<li><code>b-code-内核/</code>：纯 C++17 计算库与 IPC 进程（<code>NomosCore.lib</code>、<code>NomosCompute.exe</code>、<code>NomosHost.exe</code>），零 CUDA、零实验。</li>
+<li><code>b-code-底座服务/</code>：无状态 Node 24 空间数据运行时（<code>createMapBaseRuntime</code>），提供 <code>/api/map/*</code>（7 个公开原语）与 <code>/_engine/*</code>（全 10 场内部传输），不监听端口。</li>
+<li><code>b-code-图引擎/</code>：纯 WebGL2 地图渲染 ES 包（<code>createNomosMap</code> + 6 个 Worker），零 UI 壳、零业务概念。</li>
+</ul>
+</li>
+<li><strong>宿主层（单向组装底座）</strong><ul>
+<li><code>b-code-宿主/</code>：本地 HTTP 进程托管（<code>/health</code>、<code>/host/stop</code>、<code>/viewer-settings</code>）、极简查看页（<code>GET /</code>、<code>GET /?render=1</code>）与零耦合模式热挂（<code>/modes/&lt;id&gt;/*</code>）。</li>
+</ul>
+</li>
+</ol>
+<h2>快速命令</h2>
+<pre><code class="language-powershell">powershell -NoProfile -ExecutionPolicy Bypass -File .\b-code-内核\Build.ps1 -Action Test
+npm run build
+npm start
+npm run status
+npm run stop
+powershell -NoProfile -ExecutionPolicy Bypass -File .\b-code-宿主\Verify.ps1
+</code></pre>
+
+      </article>
+
+      <aside class="rail">
+        <details class="toc" id="toc">
+          <summary>
+            <span>目录</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg>
+          </summary>
+          <nav class="toc-list" id="toc-list" aria-label="页面目录"></nav>
+        </details>
+      </aside>
+    </div>
+
+    <p class="page-end">
+      <a href="https://cyx3705.github.io/2026-031/library/">← 返回项目库</a>
+      <a href="https://github.com/cyx3705/2026-052" rel="noopener">GitHub 仓库 ↗</a>
+    </p>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot-in">
+      <p class="foot-note">本页内容由 <a href="https://github.com/cyx3705/2026-052" rel="noopener">cyx3705/2026-052</a> 的 README 自动生成。</p>
+      <p class="foot-meta">
+        <span>OneHistory</span>
+        <span class="dot"></span>
+        <a href="https://exc0.top" rel="noopener">exc0</a>
+      </p>
+    </div>
+  </footer>
+
+  <script src="/assets/site.js?v=9513e68c"></script>
+</body>
+</html>

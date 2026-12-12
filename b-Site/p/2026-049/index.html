@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/assets/site.css?v=2b823130">
+  <link rel="stylesheet" href="/assets/site.css?v=0c7adad3">
   <script>
     (function () {
       var t; try { t = localStorage.getItem("oh-theme"); } catch (e) {}
@@ -28,13 +28,13 @@
 
   <header class="nav">
     <div class="wrap nav-in">
-      <a class="nav-logo" href="/" aria-label="OneHistory 首页">
+      <a class="nav-logo" href="https://cyx3705.github.io/2026-031/" aria-label="OneHistory 首页">
         <img class="logo logo-light" src="/assets/logo.png" alt="OneHistory">
         <img class="logo logo-dark" src="/assets/logo-dark.png" alt="OneHistory">
       </a>
       <span class="grow"></span>
-      <a class="nav-link" href="/">作品</a>
-      <a class="nav-link" href="/library/">项目库</a>
+      <a class="nav-link" href="https://cyx3705.github.io/2026-031/">作品</a>
+      <a class="nav-link" href="https://cyx3705.github.io/2026-031/library/">项目库</a>
       <a class="nav-link" href="https://github.com/cyx3705/2026-049" rel="noopener">GitHub</a>
       <button type="button" id="theme" class="icon-btn" aria-label="切换深浅色" title="切换深浅色">
         <svg class="i-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.6v2.6M12 18.8v2.6M2.6 12h2.6M18.8 12h2.6M5.4 5.4l1.9 1.9M16.7 16.7l1.9 1.9M18.6 5.4l-1.9 1.9M7.3 16.7l-1.9 1.9"/></svg>
@@ -45,7 +45,7 @@
 
   <main class="wrap page">
     <nav class="crumb" aria-label="面包屑">
-      <a href="/library/">项目库</a>
+      <a href="https://cyx3705.github.io/2026-031/library/">项目库</a>
       <span class="sep">/</span>
       <span class="id">2026-049</span>
       <span class="crumb-name">Compago</span>
@@ -55,19 +55,66 @@
       <article class="doc" id="doc">
 <h1>2026-049 Compago</h1>
 <p>Compago 是 OneHistory 的个人代码化零件与结构库，继承 <code>0000-002-ModuleReady</code>。C# 保存零件生成和参数化装配规则，OCCT 执行原生 B-rep 几何运算。</p>
-<p>现行的 17 类零件和装配都在 <a href="https://github.com/cyx3705/2026-049/blob/HEAD/z-%E9%9B%B6%E4%BB%B6%E5%BA%93/">z-零件库</a>。每类模型的 C# 文件定义建模尺寸和方法，规格表也保存在零件库。调试台保存后会单独编译模型并生成新的 STEP。</p>
-<p>首版已验证双列轴承座从 Ø20 / 60 mm 重建到 Ø25 / 84 mm，并以 STEP AP242 保留装配层级和重复实例。</p>
-<h2>从 Vulcan 生成轴承座</h2>
-<pre><code class="language-text">compago.support.twin_bearing shaft_diameter_mm=25 spacing_mm=84
+<p>现行的 26 类生成指令对应的 C# 零件/装配源码位于 <a href="https://github.com/cyx3705/2026-049/blob/HEAD/z-%E9%9B%B6%E4%BB%B6%E5%BA%93/">z-零件库</a>。每类模型的 C# 文件定义建模尺寸和方法，规格表也保存在零件库。调试台保存后会单独编译模型并生成新的 STEP。</p>
+<p>首版已在 <a href="https://github.com/cyx3705/2026-049/blob/HEAD/z-%E9%9B%B6%E4%BB%B6%E5%BA%93/TwinBearingSupport.cs">TwinBearingSupport.cs</a> 验证双列轴承座从 Ø20 / 60 mm 重建到 Ø25 / 84 mm，并以 STEP AP242 保留装配层级和重复实例；现已将轴承座指令全面升级为全系列标准件轴承座。</p>
+<h2>从 Vulcan 生成轴</h2>
+<pre><code class="language-text">compago.transmission.shaft segments=20x25,30x50,24:16x20 bore_mm=8 start_chamfer_mm=1 end_chamfer_mm=0.5 keyways=4:14:5:2,42:20:8:3:90 shoulder_fillets=1:1,2:0.6
 </code></pre>
-<p>两个参数的单位都是 mm，<code>spacing_mm</code> 是两列轴承的中心距。成功回执包含 STEP 路径、实测尺寸和层级统计。构建与安装候选包见<a href="https://github.com/cyx3705/2026-049/blob/HEAD/b-Office/%E7%8E%B0%E8%A1%8C%E7%BA%A6%E5%AE%9A.md">现行约定</a>。</p>
+<p>用逗号按顺序添加轴段。<code>20x25</code> 表示 Ø20、长 25 mm 的圆柱段，<code>24:16x20</code> 表示从 Ø24 渐缩到 Ø16、长 20 mm 的锥段。相邻段直径不同会形成台阶，插入一小段较细的圆柱可形成环槽。以上示例生成长 95 mm、通孔 Ø8 的空心轴，两端倒角分别为 1 mm 和 0.5 mm。</p>
+<p><code>keyways</code> 按 <code>起点Z:总长:宽:深[:周向角度]</code> 逐槽填写。示例的第二个槽从 Z=42 mm 开始，长 20、宽 8、深 3 mm，位于 90° 方向。角度从 +X 向 +Y 增大，默认 0°。<code>shoulder_fillets</code> 按 <code>段号:半径</code> 指定该段与下一段之间的轴肩根部圆角。<code>1:1,2:0.6</code> 分别在前两个轴肩设置 R1 和 R0.6。</p>
+<p>只填 <code>segments=20x80</code> 可生成 Ø20、长 80 mm 的实心直轴。也可以在本机模型调试台的「传动件 → 轴」里修改参数并预览三维模型。<a href="https://github.com/cyx3705/2026-049/blob/HEAD/b-Office/%E7%8E%B0%E8%A1%8C%E7%BA%A6%E5%AE%9A.md#%E8%87%AA%E5%AE%9A%E4%B9%89%E8%BD%B4">轴段与验收</a></p>
+<h2>从 Vulcan 生成轴承座</h2>
+<pre><code class="language-text">compago.support.twin_bearing model=UCP205 include_bearing=true end_cover=none
+compago.support.twin_bearing model=SN506 include_bearing=true end_cover=closed
+compago.support.twin_bearing model=BK12 include_bearing=true
+</code></pre>
+<p>依据 GB/T 7810-2017（带座外球面球轴承 <code>UCP201</code>–<code>215</code>、<code>UCPA201</code>–<code>210</code>、<code>UCF201</code>–<code>215</code>、<code>UCFL201</code>–<code>215</code>、<code>UCFC201</code>–<code>215</code>、<code>UCT201</code>–<code>215</code>）、GB/T 7813-2008（剖分式立式轴承座 <code>SN505</code>–<code>518</code>）与 JIS B 1192 / FA 丝杠支撑座标准（<code>BK</code>/<code>BF10</code>–<code>40</code>、<code>EK</code>/<code>EF06</code>–<code>20</code>、<code>FK</code>/<code>FF08</code>–<code>30</code>）生成共 13 个系列、144 个型号的标准轴承座 STEP AP242 装配体。支持 <code>include_bearing=true|false</code>（完整组件含内配标准轴承、密封圈、锁紧螺钉/螺母与油嘴 vs 仅座体）及外球面座/剖分座可选防护端盖 <code>end_cover=none|through|closed</code>。构建与安装候选包见<a href="https://github.com/cyx3705/2026-049/blob/HEAD/b-Office/%E7%8E%B0%E8%A1%8C%E7%BA%A6%E5%AE%9A.md">现行约定</a>。</p>
 <h2>从 Vulcan 生成梯形丝杆</h2>
 <pre><code class="language-text">compago.transmission.lead_screw diameter_mm=16 pitch_mm=4 length_mm=300 end_style=mounted
 </code></pre>
 <p>以上生成单头右旋 Tr16×4 装机丝杆。总长 300 mm，包含固定端轴伸和浮动支撑端。省略 <code>end_style</code> 则生成通丝型。加 <code>starts=2 hand=left</code> 可生成双头左旋，导程为 8 mm。回执包含 STEP 回读的螺纹尺寸、旋向、倒角和安装轴端尺寸。<a href="https://github.com/cyx3705/2026-049/blob/HEAD/b-Office/%E7%8E%B0%E8%A1%8C%E7%BA%A6%E5%AE%9A.md#%E6%A2%AF%E5%BD%A2%E4%B8%9D%E6%9D%86">规格与验收</a></p>
 <pre><code class="language-text">compago.transmission.lead_screw_nut outside_mm=26 length_mm=24
 </code></pre>
-<p>以上生成配合单头右旋 Tr16×4 丝杆的圆柱螺母，外径和总长可独立调整。梯形丝杆、梯形丝杆螺母、轴承和双列轴承座在页面中同属「传动件」。<a href="https://github.com/cyx3705/2026-049/blob/HEAD/b-Office/%E7%8E%B0%E8%A1%8C%E7%BA%A6%E5%AE%9A.md#%E6%A2%AF%E5%BD%A2%E4%B8%9D%E6%9D%86%E8%9E%BA%E6%AF%8D">螺母尺寸与验收</a></p>
+<p>以上生成配合单头右旋 Tr16×4 丝杆的圆柱螺母，外径和总长可独立调整。梯形丝杆、梯形丝杆螺母、链轮、轴承和轴承座在页面中同属「传动件」。<a href="https://github.com/cyx3705/2026-049/blob/HEAD/b-Office/%E7%8E%B0%E8%A1%8C%E7%BA%A6%E5%AE%9A.md#%E6%A2%AF%E5%BD%A2%E4%B8%9D%E6%9D%86%E8%9E%BA%E6%AF%8D">螺母尺寸与验收</a></p>
+<h2>从 Vulcan 生成滚子链链轮</h2>
+<pre><code class="language-text">compago.transmission.sprocket chain=08B teeth=20 strands=1 hub_type=b bore_mm=20 keyway=true
+</code></pre>
+<p>按 GB/T 1243-2006（ISO 606）与三圆弧一直线齿形生成短节距精密滚子链链轮。支持 B 系列 <code>04B</code>–<code>24B</code> 与 A 系列 <code>08A</code>–<code>24A</code> 共 15 种链号，齿数 <code>9</code>–<code>120</code>，可选单/双/三排（<code>strands</code>）、平板或单双侧轮毂（<code>hub_type=a|b|c</code>）、轴孔 <code>bore_mm</code> 及按 GB/T 1095-2003 的平键键槽（<code>keyway=true</code>）。回执含分度圆、齿根圆、齿槽底圆、齿顶圆、齿宽、轮毂、轴孔及键槽回读。<a href="https://github.com/cyx3705/2026-049/blob/HEAD/b-Office/%E7%8E%B0%E8%A1%8C%E7%BA%A6%E5%AE%9A.md#%E6%BB%9A%E5%AD%90%E9%93%BE%E9%93%BE%E8%BD%AE">规格与验收</a></p>
+<h2>从 Vulcan 生成滚子链条</h2>
+<pre><code class="language-text">compago.transmission.chain chain=08B strands=1 links=12
+compago.transmission.chain chain=08B strands=1 path=&quot;M 0,-40.43 L 150,-40.43 A 40.43,40.43 0 0 1 150,40.43 L 0,40.43 A 40.43,40.43 0 0 1 0,-40.43 Z&quot;
+</code></pre>
+<p>按 GB/T 1243-2006（ISO 606）生成滚子链条 STEP AP242 装配（复用内链板、外链板、套筒、滚子和销轴五个零件定义）。支持 B 系列 <code>04B</code>–<code>24B</code> 与 A 系列 <code>08A</code>–<code>24A</code> 共 15 种链号、单/双/三排（<code>strands</code>）、节数 <code>links</code>，以及可选的二维线条 <code>path</code>（支持 <code>x,y</code> 点列、JSON 点数组或 SVG <code>M/L/H/V/A/Q/C/Z</code> 路径）与 <code>closed=auto|true|false</code>；链节严格按国标节距 <code>p</code> 沿给定二维线条连续排布或闭环。</p>
+<h2>从 Vulcan 生成带轮</h2>
+<pre><code class="language-text">compago.transmission.pulley section=SPA diameter_mm=125 grooves=2 structure=auto hub_type=c keyway=true
+</code></pre>
+<p>依据 GB/T 13575.1（普通 V 带 <code>Y</code>/<code>Z</code>/<code>A</code>/<code>B</code>/<code>C</code>/<code>D</code>/<code>E</code>、窄 V 带 <code>SPZ</code>/<code>SPA</code>/<code>SPB</code>/<code>SPC</code>）、GB/T 16588（多楔带 <code>PH</code>/<code>PJ</code>/<code>PK</code>/<code>PL</code>/<code>PM</code>）、GB/T 11358（平带 <code>FLAT</code>，支持轮冠凸度）与工业圆带 U 型槽（<code>R3</code>–<code>R12</code>）生成非同步带类带轮 STEP（不含同步带轮）。支持 <code>solid</code>/<code>web</code>/<code>holed</code>/<code>spoked</code> 四种轮体结构（或 <code>auto</code> 自动选型）、<code>a</code>/<code>b</code>/<code>c</code> 三种轮毂及可选 GB/T 1095-2003 平键键槽。</p>
+<h2>从 Vulcan 生成配套传动带</h2>
+<pre><code class="language-text">compago.transmission.belt section=SPA length_mm=800 grooves=2 pulley_diameter_mm=125
+compago.transmission.belt section=PK grooves=6 path=&quot;M 0,-40 L 150,-40 A 40,40 0 0 1 150,40 L 0,40 A 40,40 0 0 1 0,-40 Z&quot;
+compago.transmission.belt section=FLAT length_mm=200 width_mm=28 thickness_mm=3 closed=false
+</code></pre>
+<p>传动带与带轮共用 24 种槽型规格。普通 V 带、窄 V 带和圆带每槽生成一根，多个带体以 STEP 装配导出。多楔带每槽生成一楔，共用一条带背。无路径时默认生成环形带，指定 <code>closed=false</code> 则生成直带。可用点列、JSON 或 SVG 指定带的二维基准线。<a href="https://github.com/cyx3705/2026-049/blob/HEAD/b-Office/%E7%8E%B0%E8%A1%8C%E7%BA%A6%E5%AE%9A.md#%E5%B8%A6%E8%BD%AE%E9%85%8D%E5%A5%97%E4%BC%A0%E5%8A%A8%E5%B8%A6">参数与验收</a></p>
+<h2>从 Vulcan 生成同步轮与同步带</h2>
+<pre><code class="language-text">compago.transmission.timing_pulley section=5M teeth=24 width_mm=15 flange=auto structure=auto hub_type=b keyway=true
+compago.transmission.timing_belt section=5M teeth=60 width_mm=15
+compago.transmission.timing_belt section=5M width_mm=15 path=&quot;M 0,-30 L 150,-30 A 30,30 0 0 1 150,30 L 0,30 A 30,30 0 0 1 0,-30 Z&quot;
+</code></pre>
+<p>依据 GB/T 11361-2018 / GB/T 11616-2013（英制梯形齿 <code>MXL</code>/<code>XXL</code>/<code>XL</code>/<code>L</code>/<code>H</code>/<code>XH</code>/<code>XXH</code>）、GB/T 24619-2021（圆弧齿 HTD <code>3M</code>/<code>5M</code>/<code>8M</code>/<code>14M</code>/<code>20M</code>）与 GB/T 13487-2025 / ISO 17396（公制梯形齿 <code>T2.5</code>/<code>T5</code>/<code>T10</code>/<code>T20</code>/<code>AT5</code>/<code>AT10</code>/<code>AT20</code>）生成同步轮和同步带 STEP。同步轮支持双/单/无挡边法兰（<code>flange=auto|double|single|none</code>）、四类轮体结构、<code>a</code>/<code>b</code>/<code>c</code> 轮毂、GB/T 6403.4-2008 倒角及 GB/T 1095-2003 键槽；同步带支持闭环环形带、直线开口带及按可选二维线条 <code>path</code> 连续排布。</p>
+<h2>从 Vulcan 生成联轴器</h2>
+<pre><code class="language-text">compago.transmission.coupling model=LM85 bore1_mm=20 bore2_mm=25 bore_type=Y keyway=true
+compago.transmission.coupling model=GYS5 bore1_mm=35 bore2_mm=40 bore_type=Y keyway=true
+</code></pre>
+<p>依据国家与机械行业标准生成可采购的标准联轴器 STEP AP242 装配体（共 36 个规格型号）：GB/T 5272-2017 梅花形弹性联轴器（<code>LM50</code>–<code>LM200</code>）、GB/T 5843-2003 凸缘联轴器与对中榫凸缘联轴器（<code>GY1</code>–<code>GY8</code> / <code>GYS1</code>–<code>GYS8</code>）、GB/T 4323-2017 弹性套柱销联轴器（<code>LT1</code>–<code>LT8</code>）、GB/T 5014-2003 弹性柱销联轴器（<code>LX1</code>–<code>LX6</code>）及 JB/T 9147-1999 膜片联轴器（<code>JMI1</code>–<code>JMI6</code>）。主从动端轴孔可独立指定或默认优选，长度系列按 GB/T 3852-2017（<code>Y</code> 长圆柱孔 / <code>J</code> 短圆柱孔），可选 GB/T 1095-2003 平键键槽与 GB/T 6403.4-2008 装配倒角。</p>
+<h2>从 Vulcan 生成齿轮与齿条</h2>
+<pre><code class="language-text">compago.transmission.gear type=spur module_mm=2 teeth=24 width_mm=20
+compago.transmission.gear type=helical module_mm=2 teeth=24 helix_angle_deg=15 hand=right
+compago.transmission.gear type=herringbone module_mm=2.5 teeth=28 helix_angle_deg=25
+compago.transmission.gear type=internal module_mm=2 teeth=48
+compago.transmission.gear type=bevel module_mm=2.5 teeth=20 mate_teeth=30
+compago.transmission.gear type=rack module_mm=2 teeth=12
+</code></pre>
+<p>依据 GB/T 1357-2008（标准模数第一、第二系列 <code>0.5</code>–<code>20</code> mm）、GB/T 1356-2001（20° 压力角标准基本齿条齿廓）与 GB/T 12368-1990 / GB/T 12369-1990（直齿锥齿轮模数与基本齿廓）生成渐开线直齿圆柱齿轮（<code>spur</code>）、斜齿圆柱齿轮（<code>helical</code>，支持左右旋及螺旋角 <code>5°</code>–<code>35°</code>）、人字齿轮（<code>herringbone</code>，带中心退刀槽）、内齿圈（<code>internal</code>）、90° 轴交角直齿锥齿轮（<code>bevel</code>）和直齿条（<code>rack</code>）。轴装圆柱齿轮支持 <code>solid</code>/<code>web</code>/<code>holed</code>/<code>spoked</code> 四类轮体结构、<code>a</code>/<code>b</code>/<code>c</code> 轮毂、变位系数 <code>profile_shift</code>、GB/T 6403.4-2008 倒角及 GB/T 1095-2003 平键键槽。</p>
 <h2>从 Vulcan 生成轴承</h2>
 <pre><code class="language-text">compago.bearing.generate type=deep_groove_ball bore_mm=25 outside_mm=52 width_mm=15 closure=shield
 compago.bearing.generate type=angular_contact_ball bore_mm=25 outside_mm=52 width_mm=15 closure=open
@@ -287,7 +334,7 @@ dotnet run --project .\b-Code\Compago.Tests\Compago.Tests.csproj -c Release -p:N
     </div>
 
     <p class="page-end">
-      <a href="/library/">← 返回项目库</a>
+      <a href="https://cyx3705.github.io/2026-031/library/">← 返回项目库</a>
       <a href="https://github.com/cyx3705/2026-049" rel="noopener">GitHub 仓库 ↗</a>
     </p>
   </main>
@@ -303,6 +350,6 @@ dotnet run --project .\b-Code\Compago.Tests\Compago.Tests.csproj -c Release -p:N
     </div>
   </footer>
 
-  <script src="/assets/site.js?v=2860cf55"></script>
+  <script src="/assets/site.js?v=9513e68c"></script>
 </body>
 </html>
