@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>2026-019 HistoryDiana · OneHistory</title>
-  <meta name="description" content="OneHistory 的 AI 工具区：观察、巡检、文档读取与 MCP 中继">
+  <meta name="description" content="OneHistory 的源码区 AI 工具箱：z 级资产访问、巡检、文档读取与 MCP 中继">
   <meta name="color-scheme" content="dark light">
   <link rel="icon" href="/assets/favicon.png">
   <link rel="apple-touch-icon" href="/assets/apple-touch.png">
@@ -55,15 +55,21 @@
       <article class="doc" id="doc">
 <h1>HistoryDiana</h1>
 <blockquote>
-<p>OneHistory 的 AI 工具区：观察、巡检、文档读取与 MCP 中继</p>
+<p>OneHistory 的源码区 AI 工具箱：z 级资产访问、巡检、文档读取与 MCP 中继</p>
 </blockquote>
 <h2>定位</h2>
-<p>HistoryDiana 是 OneHistory 的 <strong>AI 工具区</strong>：统一承接面向 AI 的跨项目观察、巡检、读取、转换和工具中继能力。
-新增的 AI 通用工具，只要不属于某个业务模块的领域合同，默认归 Diana。</p>
+<p>HistoryDiana 是 OneHistory 的 <strong>源码区 AI 工具箱</strong>：它和 HistoryClio 源码区在同一台机器上，统一承接面向 AI 的
+z 级资产访问、跨项目巡检、读取、转换和工具中继能力。新增的 AI 通用工具，只要不属于某个业务模块的领域合同，默认归 Diana。</p>
 <ul>
-<li>业务模块仍拥有自己的领域能力；Diana 只中继调用，不复制、不接管领域实现。</li>
-<li>不提供自己的 UI 页面；<code>diana.view.*</code> 只观察现有 HistoryVulcan 前端。</li>
-<li>不拥有模块开发管线：<code>vulcan.dev.start/submit/finish</code> 由 HistoryVulcan 独占，只走 Console CLI，不进入 Diana 或 MCP。</li>
+<li><p><strong>z 级文件夹不迁移，Diana 跟着它。</strong> 模块可以迁到任意机器，z 级文件夹只在源码区。别处的模块与 AI 一律经
+<code>diana.z.*</code> 按逻辑地址 <code>&lt;项目&gt;/&lt;z-文件夹&gt;/&lt;相对路径&gt;</code> 访问，不直接读本机路径。因此 Diana 是唯一不能迁出源码区机器的模块。</p>
+</li>
+<li><p>业务模块仍拥有自己的领域能力；Diana 只中继调用，不复制、不接管领域实现。</p>
+</li>
+<li><p>不提供自己的 UI 页面；<code>diana.view.*</code> 只观察现有 HistoryVulcan 前端。</p>
+</li>
+<li><p>不拥有模块开发管线：<code>vulcan.dev.start/submit/finish</code> 由 HistoryVulcan 独占，只走 Console CLI，不进入 Diana 或 MCP。</p>
+</li>
 </ul>
 <h2>概况</h2>
 <table>
@@ -91,7 +97,7 @@
 </tr>
 <tr>
 <td>MCP 投影</td>
-<td><code>standard</code>；写命令只有 <code>diana.relay.call</code> 与 <code>diana.view.capture</code></td>
+<td><code>standard</code>；写命令只有 <code>diana.z.write</code> / <code>delete</code> / <code>exec</code> / <code>commit</code>、<code>diana.relay.call</code>、<code>diana.view.capture</code> 、<code>diana.note.write</code>、<code>diana.docs.edit</code> 与 <code>diana.surface</code></td>
 </tr>
 <tr>
 <td>版本与宿主下限</td>
@@ -108,6 +114,21 @@
 </tr>
 </thead>
 <tbody><tr>
+<td><code>z</code></td>
+<td><code>diana.z.list</code> / <code>tree</code> / <code>stat</code> / <code>read</code> / <code>find</code> / <code>history</code></td>
+<td>按逻辑地址读 z 级文件夹：分块读、检索、Git 历史</td>
+</tr>
+<tr>
+<td><code>z</code></td>
+<td><code>diana.z.write</code> / <code>delete</code></td>
+<td>写入或删除 z 文件并立即只提交该路径；管线的 z（z-Publish 等）只读</td>
+</tr>
+<tr>
+<td><code>z</code></td>
+<td><code>diana.z.query</code> / <code>exec</code> / <code>commit</code></td>
+<td>z 里的 SQLite 库由 Diana 持连接：只读查询、事务内多步写（不自动提交）、显式提交</td>
+</tr>
+<tr>
 <td><code>log</code></td>
 <td><code>diana.log.read</code></td>
 <td>读取前端控制台内存日志；默认只返回 Error/Fatal</td>
@@ -134,21 +155,44 @@
 </tr>
 <tr>
 <td><code>relay</code></td>
-<td><code>diana.relay.list</code> / <code>describe</code> / <code>call</code></td>
-<td>按当前 MCP 策略列举与调用工具</td>
+<td><code>diana.relay.list</code> / <code>find</code> / <code>call</code></td>
+<td>统一发现与调用全部策略可见工具，包含精简模块</td>
+</tr>
+<tr>
+<td><code>note</code></td>
+<td><code>diana.note.read</code> / <code>write</code></td>
+<td>持久化管理各工具、分类和域的使用注意点</td>
 </tr>
 <tr>
 <td><code>docs</code></td>
-<td><code>diana.docs.catalog</code> / <code>read</code> / <code>audit</code></td>
-<td>现查宿主指令目录：按域列出、渲染说明书、检查自描述缺陷</td>
+<td><code>diana.docs.read</code> / <code>audit</code> / <code>edit</code></td>
+<td>按严格点名（单条或逗号批量）查指令规范、检查自描述缺陷、热修订说明</td>
+</tr>
+<tr>
+<td><code>context</code></td>
+<td><code>diana.context.top</code> / <code>measure</code></td>
+<td>排查 MCP 定义和返回体积：按模块或全局排行，或量一份已有的响应</td>
+</tr>
+<tr>
+<td><code>surface</code></td>
+<td><code>diana.surface</code> / <code>diana.surface.plan</code></td>
+<td>MCP 列法控制：全局、模块默认（<code>module=*</code>）与单模块的精简/完整；Diana 自己永远 full，plan 只读给 Portunus</td>
 </tr>
 <tr>
 <td><code>view</code></td>
 <td><code>diana.view.windows</code> / <code>capture</code></td>
-<td>列出并原尺寸捕获 HistoryVulcan 前端窗口</td>
+<td>列出 Aurora 页面并保存当前页面截图，浏览器端需确认共享</td>
+</tr>
+<tr>
+<td><code>map</code></td>
+<td><code>diana.map.find</code> / <code>where</code></td>
+<td>查功能或指令名，一次拿工具名、参数与示例；where 定位源码</td>
 </tr>
 </tbody></table>
-<p>查别的模块怎么调用：先 <code>diana.docs.catalog</code>，再 <code>diana.docs.read domain=&lt;域&gt; [class=&lt;类&gt;]</code> 或 <code>command=&lt;指令&gt;</code>。2.8.0 起说明书就是注册自描述，没有消费文档。</p>
+<p>施工按点名核对单条或少量指令详情（含隐藏项）：<code>diana.docs.read command=&lt;指令1,指令2&gt;</code>（最多 8 条，已移除 <code>diana.docs.catalog</code>，列目录用宿主 <code>vulcan.command.list</code>）。
+普通调用两步：<code>diana.map.find query=&lt;功能说法或指令名&gt;</code> 拿参数，再 <code>diana.relay.call name=&lt;工具名&gt; argumentsjson=&lt;参数对象&gt;</code> 执行。找源码用 <code>diana.map.where command=&lt;指令&gt;</code>，或 find 显式加 <code>locate=true</code>。
+排查 MCP 上下文体积：<code>diana.context.top module=HistoryDiana top=10</code>；加 <code>metric=returns</code> 看当前 Diana 实例经中继收到的最新返回；显式 <code>sort=max</code> 看历史峰值。
+调用后的经验用 <code>diana.note.write</code> 保存；文字不趁手用 <code>diana.docs.edit</code> 即时修订或 reset 恢复，不改源码、无需工作区。</p>
 <h2>入口</h2>
 <table>
 <thead>
@@ -214,7 +258,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\b-Code\Test-ProjectContrac
 <li>Diana 不登记 <code>diana.worktree.*</code>、<code>diana.release.*</code>、<code>diana.trial.*</code>，也不经 <code>diana.relay.call</code> 绕行开发管线。</li>
 <li>宿主 5.8.0 起不登记模块：本仓的发布描述在根 <code>project.manifest.json</code> 的 <code>publish</code> 节；
 <code>HistoryVulcan</code> 是宿主，走 <code>vulcan.release.cycle</code>，禁止走模块开发管线。</li>
-<li><code>diana.project.docs</code> 只用于已授权项目的维护；查别的模块的指令一律走 <code>diana.docs.catalog/read</code>。</li>
+<li><code>diana.project.docs</code> 只用于已授权项目的维护；日常查功能与参数走 <code>diana.map.find</code>，施工点名核对走 <code>diana.docs.read command=&lt;指令&gt;</code>。</li>
 </ul>
 <h2>保留内容</h2>
 <h3>logo与作者</h3>
