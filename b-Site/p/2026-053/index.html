@@ -68,17 +68,19 @@
 <li><code>z-剧本与视频导出/</code>：新成片与剧本导出目录。</li>
 </ul>
 <h2>常用命令</h2>
-<pre><code class="language-powershell"># 构建原生求解器、打包全部 Worker 与宿主
+<pre><code class="language-powershell"># 构建原生求解器、打包对战模式与宿主
 npm run build:field
 npm run build
 
 # 全量校验与端到端测试
 npm run verify
 
-# 启动对战查看器宿主 (默认 http://127.0.0.1:8053)
+# 启动对战服务 (默认 http://127.0.0.1:8053)
 npm run run
 # 或: powershell -NoProfile -ExecutionPolicy Bypass -File .\b-code-对战宿主\Run-Web.ps1
 </code></pre>
+<p>先构建同级 NomosCore。在 Core 的 <code>b-code-宿主/runtime/modes.json</code> 的 <code>modes</code> 数组加入 <code>../../../2026-053-NomosBattle/b-code-对战宿主</code>，启动 Core 或刷新现有页面。打开 <a href="http://127.0.0.1:8047/?mode=battle">对战模式</a>。8053 提供对战后端，首页和控制面板由 8047 托管。修改后端端口时同步修改 <code>mode.json</code>。导出、封面和实时导演复用 Core 渲染页，可用 <code>NOMOS_CORE_URL</code> 指定。默认端口空闲时渲染任务会自动启动已构建的 Core。</p>
+<p>在服务已启动时，可运行 <code>node b-code-对战宿主/tests/map-benchmark.mjs</code>。脚本在同一 Chromium 进程内创建三个独立页面环境，依次记录首个可交互帧、模拟平移缩放时帧间隔的第 95 百分位和 1914 年快照的响应时间。测试拦截设置写入。</p>
 
       </article>
 

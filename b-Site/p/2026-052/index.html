@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>2026-052 NomosCore (2026-052) · OneHistory</title>
-  <meta name="description" content="纯净二维连续场地图底座与极轻独立宿主">
+  <meta name="description" content="二维连续场地图底座与独立地图宿主">
   <meta name="color-scheme" content="dark light">
   <link rel="icon" href="/assets/favicon.png">
   <link rel="apple-touch-icon" href="/assets/apple-touch.png">
@@ -55,18 +55,20 @@
       <article class="doc" id="doc">
 <h1>NomosCore (2026-052)</h1>
 <blockquote>
-<p>纯净二维连续场地图底座与极轻独立宿主。仅负责空间真值查询、全 10 类连续/矢量场 WebGL2 渲染、以及极简模式热挂托管。</p>
+<p>二维连续场地图底座与独立地图宿主。底座负责空间查询和 10 类地图场的 WebGL2 渲染，宿主负责外部模式托管、统一 MCP 入口与共享曲库。</p>
 </blockquote>
+<p>本地 MCP 客户端连接 <code>http://127.0.0.1:8047/mcp</code>，使用 Streamable HTTP 的无会话 POST。工具目录汇总已挂载且正在运行的模式。模式在 <code>mode.json</code> 设置 <code>&quot;mcp&quot;: true</code> 后，通过本机后端的 <code>/mcp</code> 提供工具。模式后端可由 <code>NOMOS_MODE_&lt;模式名大写并将连字符转下划线&gt;_BACKEND</code> 覆盖。</p>
+<p>曲库可由模式清单的 <code>musicDir</code> 指定，也可由 <code>NOMOS_BGM_DIR</code> 覆盖。安装 FFmpeg 和 FFprobe 后，用 <code>nomos_music</code> 的 <code>list</code> 查曲，<code>listen</code> 传入 <code>track</code>、<code>startSec</code> 和 <code>durationSec</code> 获取音频与选曲编号。试听编号在当前宿主内有效一小时，最多保留 128 个。</p>
 <h2>架构分层</h2>
 <ol>
 <li><strong>底座层（严禁反向依赖宿主）</strong><ul>
-<li><code>b-code-内核/</code>：纯 C++17 计算库与 IPC 进程（<code>NomosCore.lib</code>、<code>NomosCompute.exe</code>、<code>NomosHost.exe</code>），零 CUDA、零实验。</li>
+<li><code>b-code-内核/</code>：纯 C++17 计算库与 IPC 进程（<code>NomosCore.lib</code>、<code>NomosCompute.exe</code>、<code>NomosHost.exe</code>），无需强制链接 GPU 计算库。</li>
 <li><code>b-code-底座服务/</code>：无状态 Node 24 空间数据运行时（<code>createMapBaseRuntime</code>），提供 <code>/api/map/*</code>（7 个公开原语）与 <code>/_engine/*</code>（全 10 场内部传输），不监听端口。</li>
-<li><code>b-code-图引擎/</code>：纯 WebGL2 地图渲染 ES 包（<code>createNomosMap</code> + 6 个 Worker），零 UI 壳、零业务概念。</li>
+<li><code>b-code-图引擎/</code>：纯 WebGL2 地图渲染 ES 包（<code>createNomosMap</code> + 独立 Worker 入口），零 UI 壳、零业务概念。</li>
 </ul>
 </li>
 <li><strong>宿主层（单向组装底座）</strong><ul>
-<li><code>b-code-宿主/</code>：本地 HTTP 进程托管（<code>/health</code>、<code>/host/stop</code>、<code>/viewer-settings</code>）、极简查看页（<code>GET /</code>、<code>GET /?render=1</code>）与零耦合模式热挂（<code>/modes/&lt;id&gt;/*</code>）。</li>
+<li><code>b-code-宿主/</code>：本地 HTTP 进程托管（<code>/health</code>、<code>/host/stop</code>、<code>/viewer-settings</code>）、地图工作台（<code>GET /</code>、<code>GET /?render=1</code>）与零耦合模式热挂（<code>/modes/&lt;id&gt;/*</code>）。</li>
 </ul>
 </li>
 </ol>
@@ -78,6 +80,8 @@ npm run status
 npm run stop
 powershell -NoProfile -ExecutionPolicy Bypass -File .\b-code-宿主\Verify.ps1
 </code></pre>
+<p>默认打开 <a href="http://127.0.0.1:8047/">地图工作台</a>。通过右上角控制面板调整图层、球体视角和历史时间轴，点击年份可跳转。</p>
+<p>可选模式由各自的仓库构建和启动。在本地 <code>b-code-宿主/runtime/modes.json</code> 写入 <code>{&quot;modes&quot;:[&quot;绝对目录或相对于配置文件的目录&quot;]}</code>，或用 <code>NOMOS_MODES</code> 指定以分号分隔的清单目录。只挂载可信代码。修改挂载清单后刷新页面，访问 <code>/modes</code> 核对，再打开 <code>/?mode=&lt;id&gt;</code>。插件资源更新只需刷新页面。接口定义见 <code>b-code-宿主/contracts/</code>。</p>
 
       </article>
 
