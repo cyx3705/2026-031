@@ -58,7 +58,8 @@
 <p>Nomos 项目的离线 GIS 数据采集、历史疆界编译、全球场构建与数据校验仓库。</p>
 </blockquote>
 <p>项目编号：<code>2026-050</code>。继承模板：<code>0000-001-AIReady</code>。</p>
-<p>本项目从 <code>2026-047-Nomos</code> 拆分独立而来，专门承担重体量的上游原始资料归档（<code>b-Data/源数据/</code>）、Python 离线构图/编译管线（<code>b-Code/</code>）以及编译后的本地运行数据包（<code>b-Data/</code>）。地图引擎与共享地图服务由 <code>2026-052-NomosCore</code> 提供，历史制图和地形超分由 <code>2026-051-NomosStudio</code> 提供，对战推演与导播由 <code>2026-053-NomosBattle</code> 提供。各运行项目只读访问本项目产出的 <code>b-Data/</code>。</p>
+<p>本项目从 <code>2026-047-Nomos</code> 拆分独立而来，专门承担重体量的上游原始资料归档（<code>b-Data/源数据/</code>）、Python 离线构图/编译管线（<code>b-Code/</code>）以及编译后的本地运行数据包（<code>b-Data/</code>）。地图引擎与共享地图服务由 <code>2026-052-NomosCore</code> 提供，历史制图和地形超分由 <code>2026-051-NomosStudio</code> 提供，对战推演与导播由 <code>2026-053-NomosBattle</code> 提供。运行时由 NomosCore 读场库，Studio 与 Battle 经 Core 访问场。服务启动、查询、渲染和缓存失效均不得依赖 NomosData 的 Python。</p>
+<p>事件场史料图的来源、馆藏链接、图注和文件摘要记录在 <a href="https://github.com/cyx3705/2026-050/blob/HEAD/b-Code/historical-event-illustrations.json">historical-event-illustrations.json</a>。首次配置或补图运行 <code>python -B -X utf8 b-Code north_america.build_westward_events --fetch-illustrations</code>，从馆藏站点补齐缺失的 JPEG 并构建事件场。随后可离线构建和检查。</p>
 <h2>目录结构</h2>
 <table>
 <thead>
@@ -85,9 +86,63 @@
 </tr>
 <tr>
 <td><code>b-Data/</code></td>
-<td>本地数据区（不入 Git）：上游原件 <code>源数据/</code> 与各场运行二进制包</td>
+<td>本地数据区（不入 Git）：根目录直接存放 <code>catalog.sqlite</code> 和十个场包，上游原件单独归档</td>
+</tr>
+<tr>
+<td><code>b-Backup/</code></td>
+<td>本机备份与第三方归档，按需存放，不入 Git，不参与项目文档检查</td>
 </tr>
 </tbody></table>
+<h2>Python 工具（DATA-058）</h2>
+<p>在仓库根目录通过 <code>b-Code</code> 运行。命令以清单为准，也可指定包和模块。所有命令仅在离线工作流执行。</p>
+<pre><code class="language-powershell">python -B -X utf8 b-Code --list
+python -B -X utf8 b-Code testPythonLayout
+python -B -X utf8 b-Code storage.field_store check
+</code></pre>
+<table>
+<thead>
+<tr>
+<th><code>b-Code/</code> 下的目录</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>storage</code></td>
+<td>场包、索引、数据源路径、区域增量存储和可选缓存</td>
+</tr>
+<tr>
+<td><code>terrain</code>、<code>water</code>、<code>transport</code></td>
+<td>高程、地表、水系、道路</td>
+</tr>
+<tr>
+<td><code>demographics</code>、<code>regions</code></td>
+<td>人口、民族、城市、现代行政区与边界</td>
+</tr>
+<tr>
+<td><code>history</code>、<code>north_america</code></td>
+<td>历史疆界与城市、北美专题及事件</td>
+</tr>
+<tr>
+<td><code>media</code></td>
+<td>配乐采集、太阳衍射表生成</td>
+</tr>
+<tr>
+<td><code>checks</code></td>
+<td>独立测试，构建器自带的 <code>--check</code> 仍和构建器放在一起</td>
+</tr>
+</tbody></table>
+<p><code>buildMajorCities</code> 从 Natural Earth 原件生成全球与欧洲主要城市。<code>buildEuropeLandscape</code> 与 <code>prepareEconomy</code> 生成全球场构建所需的欧洲区域网格。<code>prepareSolarDiffraction --output &lt;目标文件&gt;</code> 离线生成图引擎需要的光学表。生成器不会自动修改 Core。</p>
+<h2>统一场存储（DATA-057、DATA-059）</h2>
+<p>十个场共用 <code>b-Data/catalog.sqlite</code>，各场分别使用同目录下的 <code>高度场.pack</code>、<code>交通场.pack</code> 等文件。目录库记录空间索引、版本、河名关系及块地址。各包独立保存按 SHA-256 去重的原生字节。备份时停写并保留同一代目录库与各场包。NomosCore 直接读取逻辑对象，运行时无需旧场目录、硬链接和外部缓存。保留原生投影、数值精度和瓦片边界。离线 Python 构建和验收使用相邻 NomosCore 提供的 nomos_fields 绑定。</p>
+<p>离线构建完成后执行 <code>python -B -X utf8 b-Code storage.field_store sync</code>，再执行同一命令的 <code>check</code> 模式。验收用 <code>testFieldStore</code> 和 <code>testFieldGenerators</code>。本机完整的寻址、备份与恢复规则见 <code>b-Data/数据存储规范.md</code>。仓库内另见<a href="https://github.com/cyx3705/2026-050/blob/HEAD/b-Office/%E7%8E%B0%E8%A1%8C%E7%BA%A6%E5%AE%9A.md">现行约定</a>。</p>
+<h2>全球显示缓存（DATA-053）</h2>
+<p>通过 <code>--cache-root</code> 或当前进程的 <code>NOMOS_GRID_CACHE</code> 指定 F 盘绝对目录。运行 <code>python -B -X utf8 b-Code storage.display_cache</code> 从高度、景观、水系和经济四个原生场生成独立缓存。加 <code>--check --compare</code> 只读复算，比对缓存、已知版本的原包与河流摘要。缓存按输入摘要分目录，详见<a href="https://github.com/cyx3705/2026-050/blob/HEAD/b-Office/%E7%8E%B0%E8%A1%8C%E7%BA%A6%E5%AE%9A.md">现行约定</a>。</p>
+<p>配套 NomosCore 的 NOMOS-MAP-FIELD-003 直接读取四个原生场。启动宿主时可用 <code>NOMOS_GRID_CACHE</code> 指向同一 F 盘缓存根目录。未配置或缓存失效时按需从原生场计算。运行中的缓存可移走或补回。DATA-054 已将全球显示和战线场生成统一到 NomosCore。数据根无需 <code>共享显示</code>。运行 <code>python -B -X utf8 b-Code storage.display_cache --native-only</code> 可在无缓存条件下复算全量摘要。</p>
+<h2>历史区域场存储（DATA-052）</h2>
+<p>区域历史索引及 NMHR 二进制对象按逻辑名读取。历史版本的有序几何引用在共享目录库中，压缩字节存入区域场包。候选通过验收后再同步发布。</p>
+<p><code>python -B -X utf8 b-Code storage.maintain_region_storage plan</code> 只列出可回收的旧文件。维护步骤、校验与清理范围见<a href="https://github.com/cyx3705/2026-050/blob/HEAD/b-Office/%E7%8E%B0%E8%A1%8C%E7%BA%A6%E5%AE%9A.md">现行约定</a>。</p>
+<h2>共享配乐</h2>
+<p>启用配乐时，Studio 与 Battle 可共用本机的独立曲库，默认查找 <code>b-Data/BGM/</code>。保留曲库内的相对路径，国家音乐元数据在 <code>国家音乐/index.json</code>。运行 <code>python -B -X utf8 b-Code media.fetch_country_bgm</code> 可更新国家音乐。环境变量 <code>NOMOS_BGM_DIR</code> 直接指定曲库，优先于 <code>NOMOS_DATA_DIR</code> 下的 <code>BGM</code>。</p>
 <h2>验证</h2>
 <pre><code class="language-powershell">powershell -NoProfile -ExecutionPolicy Bypass -File .\b-Code\Test-ProjectContract.ps1 -Instantiation
 </code></pre>

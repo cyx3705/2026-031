@@ -59,16 +59,16 @@
 </blockquote>
 <h2>目录结构</h2>
 <ul>
-<li><code>b-code-求解器/</code>：CUDA 战线推进求解器（<code>frontline_cuda.cu</code>）与战线阻力场原生可执行文件（<code>NomosBattleField.exe</code>：<code>frontline.landscape</code> / <code>frontline.grid</code>）。</li>
+<li><code>b-code-求解器/</code>：CUDA 战线推进求解器（<code>frontline_cuda.cu</code>）。战线阻力场由 NomosCore 的 <code>frontline.landscape</code> 和 <code>frontline.grid</code> 统一生成。</li>
 <li><code>b-code-对战视频/</code>：战线模型、编译运行时、实时导演、停战仲裁 Python 几何引擎（<code>Settlement.py</code>）、对战 HTTP/MCP 逻辑与对战前端图层。</li>
-<li><code>b-code-对战宿主/</code>：组合 <code>../2026-052-NomosCore</code> 空间底座与 <code>b-code-对战视频</code> 的工作流宿主（默认端口 <code>8053</code>）、Playwright + FFmpeg 离线多路并发导出、控制台 UI、B 站投稿与 MCP 服务。</li>
+<li><code>b-code-对战宿主/</code>：组合 <code>../2026-052-NomosCore</code> 空间底座与 <code>b-code-对战视频</code> 的工作流宿主（默认端口 <code>8053</code>）、复用 052 宿主的多路分段视频导出（Playwright、FFmpeg 与 FFprobe）、控制台 UI、B 站投稿与 MCP 服务。</li>
 <li><code>b-Data/</code>：Junction 只读挂载 <code>../2026-050-NomosData/b-Data</code>。</li>
-<li><code>z-BGM/</code>：对战配乐库与索引。</li>
+<li><code>b-Data/BGM/</code> 下的曲目和国家音乐索引与 Studio 共用。Core 与 Battle 应使用相同的 <code>NOMOS_DATA_DIR</code> 或曲库覆盖路径 <code>NOMOS_BGM_DIR</code>。</li>
 <li><code>z-MapLab账号/</code> 与 <code>b-Office/国家对战架空剧本选题库.md</code>：创作账号资料与选题库。</li>
 <li><code>z-剧本与视频导出/</code>：新成片与剧本导出目录。</li>
 </ul>
 <h2>常用命令</h2>
-<pre><code class="language-powershell"># 构建原生求解器、打包对战模式与宿主
+<pre><code class="language-powershell"># 通过兼容入口构建共享内核、打包对战模式与宿主
 npm run build:field
 npm run build
 
@@ -79,7 +79,7 @@ npm run verify
 npm run run
 # 或: powershell -NoProfile -ExecutionPolicy Bypass -File .\b-code-对战宿主\Run-Web.ps1
 </code></pre>
-<p>先构建同级 NomosCore。在 Core 的 <code>b-code-宿主/runtime/modes.json</code> 的 <code>modes</code> 数组加入 <code>../../../2026-053-NomosBattle/b-code-对战宿主</code>，启动 Core 或刷新现有页面。打开 <a href="http://127.0.0.1:8047/?mode=battle">对战模式</a>。8053 提供对战后端，首页和控制面板由 8047 托管。修改后端端口时同步修改 <code>mode.json</code>。导出、封面和实时导演复用 Core 渲染页，可用 <code>NOMOS_CORE_URL</code> 指定。默认端口空闲时渲染任务会自动启动已构建的 Core。</p>
+<p>先构建同级 NomosCore。在 Core 的 <code>b-code-图引擎/runtime/modes.json</code> 的 <code>modes</code> 数组加入 <code>../../../2026-053-NomosBattle/b-code-对战宿主</code>，启动 Core 或刷新现有页面。打开 <a href="http://127.0.0.1:8047/?mode=battle">对战模式</a>。8053 提供对战后端，首页和控制面板由 8047 托管。修改后端端口时同步修改 <code>mode.json</code>。导出、封面和实时导演复用 Core 渲染页，可用 <code>NOMOS_CORE_URL</code> 指定。默认端口空闲时渲染任务会自动启动已构建的 Core。</p>
 <p>在服务已启动时，可运行 <code>node b-code-对战宿主/tests/map-benchmark.mjs</code>。脚本在同一 Chromium 进程内创建三个独立页面环境，依次记录首个可交互帧、模拟平移缩放时帧间隔的第 95 百分位和 1914 年快照的响应时间。测试拦截设置写入。</p>
 
       </article>
