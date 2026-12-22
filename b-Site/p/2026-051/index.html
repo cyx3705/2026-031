@@ -99,16 +99,38 @@
 <td>对战工具、地图编辑、导播、仲裁和专用求解器</td>
 </tr>
 </tbody></table>
+<h2>视频制作技能</h2>
+<table>
+<thead>
+<tr>
+<th>项目技能</th>
+<th>示例请求</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><a href="https://github.com/cyx3705/2026-051/blob/HEAD/agents/skills/nomos-history-video/SKILL.md"><code>$nomos-history-video</code></a></td>
+<td>预览《昭昭天命》的格林维尔条约事件，只导出 15 秒切片。</td>
+</tr>
+<tr>
+<td><a href="https://github.com/cyx3705/2026-051/blob/HEAD/agents/skills/nomos-country-video/SKILL.md"><code>$nomos-country-video</code></a></td>
+<td>继续现有会话，只调整城市轮的标注，保留正文和底稿。</td>
+</tr>
+<tr>
+<td><a href="https://github.com/cyx3705/2026-051/blob/HEAD/agents/skills/nomos-battle-video/SKILL.md"><code>$nomos-battle-video</code></a></td>
+<td>读取当前战局，推演一轮后汇报变化，暂不签署和约。</td>
+</tr>
+</tbody></table>
+<p>各视频技能包含续做、导出和交付检查。国家视频技能也支持<a href="https://github.com/cyx3705/2026-051/blob/HEAD/agents/skills/nomos-country-video/SKILL.md#%E5%9B%BD%E6%83%85%E5%BA%95%E7%A8%BF">单独撰写国情底稿</a>。</p>
 <h2>安装和运行</h2>
 <p>在同级目录准备 Core 和数据。使用 Node.js 24，在 Core 安装依赖并构建原生内核，在本仓执行 <code>npm ci</code> 和 <code>npm run build</code>。构建脚本读取 <code>project.manifest.json</code>，安装共享组件绑定，编译各模块及宿主，并更新本机清单。启动 <code>npm --prefix ../2026-052-NomosCore start</code>。安装清单只能引用可信本地代码。</p>
 <p><a href="http://127.0.0.1:8047/?panel=tools">模块工具</a>和 AI 共用 <code>/mcp</code>。调用 <code>nomos_modules</code> 的 <code>list</code> 查看目标开关和挂载状态。<code>{&quot;action&quot;:&quot;disable&quot;,&quot;id&quot;:&quot;shared&quot;,&quot;component&quot;:&quot;hud&quot;}</code> 只停用日期角标。省略 <code>component</code> 控制整组。模块管理停用后可在工作台首页恢复，恢复命令和窗口通信常驻。</p>
 <p>首次安装后，保存七个模块的 <code>module.json</code>、组件注册表、工作台、控制面板及入口依赖时，052 宿主自动编译并切换。模块只提供源码、声明和首次安装的构建参数。在 051 运行 <code>npm run test:hot</code> 可在隔离副本中验证。修改安装绑定、构建参数、原生求解器或新增一级模块时执行 <code>npm run build</code>。使用 CPU 后端时设置 <code>NOMOS_FRONT_SOLVER=cpu</code>。GPU 构建依赖 CUDA、MSVC 和匹配的 Node 开发头文件。仲裁依赖 Python 与 Shapely。对战脚本与视频目录为 <code>z-视频</code>。</p>
-<p>打开 <a href="http://127.0.0.1:8047/?mode=historical-map&history=westward-expansion">美国西进</a> 或 <a href="http://127.0.0.1:8047/?mode=country-photo">拍照模式</a>。历史地图和单国介绍复用共享组件的视频导出管线，需要 Playwright 的 Chromium 以及 PATH 中的 FFmpeg 和 FFprobe，输出至 <code>b-Code/exports</code>。</p>
+<p>打开 <a href="http://127.0.0.1:8047/?mode=historical-map&history=westward-expansion">美国西进</a> 或 <a href="http://127.0.0.1:8047/?mode=country-photo">拍照模式</a>。历史地图和单国介绍复用共享组件的视频导出管线，需要 Playwright 的 Chromium 以及 PATH 中的 FFmpeg 和 FFprobe。登记专题整片与单国视频写入 <code>z-视频</code>，历史切片和直接传 <code>project</code> 的导出写入 <code>b-Code/exports</code>。</p>
 <p>历史地图模式在 Core 主图上提供项目面板、时间轴和导出。预览和导出共用宿主的政权配色、行政标注、各场开关与混合系数。保存模式源码后 Core 自动编译并热更新。历史地图与拍照独立加载，仅共享导出互斥状态。
 打开<a href="http://127.0.0.1:8047/?panel=tools">模块工具</a>，选择「历史地图模式」。从 <code>nomos_list_history_projects</code> 取得专题编号，例如 <code>westward-expansion</code>。用 <code>nomos_history_preview</code> 和 <code>{&quot;id&quot;:&quot;westward-expansion&quot;,&quot;time&quot;:20}</code> 查询正文第 20 秒并打开返回的预览地址。<code>nomos_history_events</code> 可按专题、日期和关键词查事件，<code>nomos_history_land</code> 查地块证据，<code>nomos_history_sidebar</code> 查阅或校验右栏稿。</p>
 <p><code>nomos_export_history</code> 接收专题 <code>id</code> 或完整 <code>project</code>。传 <code>slice</code>（例 <code>{&quot;eventId&quot;:&quot;westward-treaty-greenville&quot;,&quot;seconds&quot;:15}</code>）导出事件切片，省略它将导出全片。用返回的 <code>taskId</code> 调用 <code>nomos_history_export_status</code> 或 <code>nomos_cancel_history_export</code>。编辑器和 AI 共用同一条导出队列。</p>
 <h3>复用历史地图专题</h3>
-<p>在 <code>z-视频</code> 的一级子目录中放置 <code>project.json</code>，沿用 <a href="https://github.com/cyx3705/2026-051/blob/HEAD/z-%E8%A7%86%E9%A2%91/%5B%E6%AD%A3%E7%89%87%5D%E6%98%AD%E6%98%AD%E5%A4%A9%E5%91%BD/project.json">美国西进工程</a> 的项目格式。<code>payload.topicId</code> 是稳定且唯一的专题编号，使用小写字母、数字和短横线。<code>regionCountry</code> 填宿主政权 ID，<code>direction.home</code> 填三字母国家代码。同一国家可以注册多个专题。新服务每次读取目录时发现工程，刷新历史地图后选国家和专题，也可以用 <code>/?mode=historical-map&amp;history=&lt;topicId&gt;</code> 直达。选配的 <code>sidebar.json</code> 放在工程旁。</p>
+<p>历史正片的剧本放在 <code>z-视频/[正片]&lt;片名&gt;/script.json</code>，参考<a href="https://github.com/cyx3705/2026-051/blob/HEAD/z-%E8%A7%86%E9%A2%91/%5B%E6%AD%A3%E7%89%87%5D%E6%98%AD%E6%98%AD%E5%A4%A9%E5%91%BD/script.json">《昭昭天命》剧本</a>。文件直接写时间轴字段，无需创建代码工程、注册路由或重建模块。宿主读取文件夹名作为片名。可省略 <code>title</code>，填写时应与去掉前缀的目录名一致。默认 1920 × 1080、30 fps，初始范围取第一个窗口。<code>topicId</code> 在各影片间唯一，使用小写字母、数字和短横线。<code>regionCountry</code> 填宿主政权 ID，<code>direction.home</code> 填三字母国家代码。<code>startDate</code> 和 <code>endDate</code> 按 YYYY-MM-DD 填写。同一国家可以有多部作品。刷新目录后在面板选择，或用 <code>/?mode=historical-map&amp;history=&lt;topicId&gt;</code> 直达。右栏和旗帜在同目录的 <code>sidebar.json</code>。旧格式 <code>project.json</code> 仍可登记，两个文件不能共存。</p>
 <p>给新专题设置日期、分辨率、帧率和镜头范围，再配置 <code>direction</code>。下面是演示字段关系的示例，事件编号和多边形仅用于说明。</p>
 <pre><code class="language-json">{
   &quot;home&quot;: &quot;ITA&quot;,
@@ -126,39 +148,42 @@
 }
 </code></pre>
 <ul>
-<li>指定 <code>series</code> 时从共享事件场按系列、日期和取景窗口编排。也可省略系列，提供工程内的 <code>payload.events</code>。条目沿用事件场格式，含编号、日期、标题、经纬度和 HTTPS 出处。文案、插图和出处直接从事件读取。</li>
+<li>指定 <code>series</code> 时从共享事件场按系列、日期和取景窗口编排。也可省略系列，提供剧本内的 <code>events</code>。条目沿用事件场格式，含编号、日期、标题、经纬度和 HTTPS 出处。文案、插图和出处直接从事件读取。</li>
 <li><code>windows</code> 按西、南、东、北填写。缺少本土轮廓时用窗口估算初始取景。<code>read</code>、<code>major</code> 控制普通和重要事件的阅读节奏。<code>majorEvents</code> 与 <code>changes</code> 都可省略。</li>
 <li><code>changes</code> 按事件编号挂载闭合经纬度环。<code>anchor</code> 可将标记从签约地点移到受影响的领土。取得 <code>gain</code>、实控 <code>control</code> 和改界 <code>boundary</code> 从事件入镜时亮起。丧失 <code>loss</code> 在交接前亮起，脱离 <code>departure</code> 在交接前闪白、交接后渐暗。日期和政权归属由宿主地图数据决定，动画只标出变化区域。</li>
-<li>新专题不需要美国专用的 <code>landView</code>、<code>terrainPrediction</code> 和 <code>opening.cover</code>。使用共享地图、ABC、预判三件事件的运镜、史料图、音乐和片尾。美国西进的地块、州籍、条约和脱离日期由专用数据提供。</li>
+<li><code>direction.markers</code> 以事件编号为键。<code>category</code> 写本片栏目名称，<code>anchor</code> 指定落点，<code>focus</code> 增加需纳入取景的经纬度点，<code>inset</code> 标记局部图片。事件类型仍读共享事件场的 <code>kind</code>。引用未入镜的事件会报错。<code>direction.slice</code> 的 <code>eventId</code> 和 <code>seconds</code> 只预填切片面板，整片时长由事件编排决定。</li>
+<li>美国地块与州界数据由 <code>direction.records: &quot;us-land&quot;</code> 显式启用。<code>extentOf</code> 指向领土变更生效事件，<code>admission</code>、<code>mergeParcels</code>、<code>mergeExtent</code> 分别合并同日建州、地块和疆域变动。其他专题可省略此数据源、<code>landView</code> 和 <code>terrainPrediction</code>。</li>
+<li><code>nomos_history_photo</code> 按事件日期拍图，例如 <code>{&quot;id&quot;:&quot;demo&quot;,&quot;photos&quot;:[{&quot;eventId&quot;:&quot;example-event&quot;,&quot;heightKm&quot;:350}]}</code>。默认以事件落点为中心，可临时指定 <code>lon</code>、<code>lat</code>、<code>pitch</code> 和 <code>bearing</code>。一次最多 32 张，保存为 <code>insets/&lt;事件编号&gt;.webp</code>，同名文件不覆盖。剧本只需写 <code>&quot;markers&quot;:{&quot;example-event&quot;:{&quot;inset&quot;:{&quot;title&quot;:&quot;局部图&quot;,&quot;caption&quot;:&quot;事件当日的边界&quot;}}}</code>。未指定 <code>views</code> 时随政权填色显示。换图后重新打开专题。换机需另行复制本地图片。</li>
+<li>片头 <code>opening.cover</code> 可指定地图日期 <code>date</code>、地区 <code>region</code>、眉题 <code>kicker</code>，以及 <code>wide</code>、<code>narrow</code> 两组 [经度, 纬度, 1080 高度下的投影米/像素]。配置后两种封面取第零帧，普通淡入片头取标题完整显示的中间帧。</li>
 </ul>
 <h3>历史正片的画面与声音</h3>
-<p>美国西进项目的参考资料在 <code>z-视频/[正片]昭昭天命/project.json</code> 的 <code>payload.credits</code> 中分组维护。最后一帧地图淡至全黑后，资料从下向上滚动。整片包含片尾，按事件导出的片段只截取正文。当前片尾约 38 秒，合成整片时使用与片长对应的含片尾配乐。</p>
+<p>美国西进项目的参考资料在 <code>z-视频/[正片]昭昭天命/script.json</code> 的 <code>credits</code> 中分组维护。最后一帧地图淡至全黑后，资料从下向上滚动。整片包含片尾，按事件导出的片段只截取正文。当前片尾约 38 秒，合成整片时使用与片长对应的含片尾配乐。</p>
 <p>在历史项目面板展开 <strong>视频配乐</strong>，按曲名、国家或三字码检索，设置起点后点 <strong>试听 30 秒</strong>，再点 <strong>添加配乐</strong>。播放时间轴可听到所选曲目。选另一首试听后可替换，点 <strong>移除配乐</strong> 恢复无声导出。整片和事件切片共用一首循环配乐，切片从对应的时间点开始。选择只对当前打开的项目有效。试听编号在宿主保留一小时，失效后请重新试听并添加。</p>
 <p>历史地图、单国介绍和对战模式都从 NomosData 的 <code>b-Data/BGM</code> 读取音乐。Core 可设置 <code>NOMOS_DATA_DIR</code> 指向数据根目录，或设置 <code>NOMOS_BGM_DIR</code> 直接指定曲库。无需启动 Battle。</p>
 <p>历史地图视频导出沿用单国视频的晨昏光照。整片和事件切片按项目各时期本土轮廓固定同一太阳经度，尽量让最接近晨昏线的边界保持 9° 太阳高度。没有疆界资料时，沿用照片的黄昏取景规则。预览仍使用宿主当前光照。</p>
 <p>在历史地图的“事件插图”里，带“有图”的重点事件会自动显示事件场史料图。左下角共用一个局部图窗口，字母对应右栏。点馆藏名称可打开原始记录。图片、图注和边框一起淡入淡出。同一张图跟随对应字母保留，换图时先淡出旧图，再淡入新图。预览和导出都从本机加载图片。</p>
-<p>选择事件后可插入或替换一张 PNG、JPEG、WebP，按需填写标题。自选图片保留原比例，只用于当前项目的预览和导出，关闭项目后清除。移除自选图片会恢复原来的史料图或争界相机截图。首次加载第二台相机可能需要等待。</p>
+<p>选择事件后可插入或替换一张 PNG、JPEG、WebP，按需填写标题。自选图片保留原比例，只用于当前项目的预览和导出，关闭项目后清除。移除自选图片会恢复目录中的局部地图或事件场史料图。</p>
 <p>开启“事件”图层，在历史地图面板点“编辑右栏内容”。选择“局势简介”“旗帜”“事件文案”或“片名与栏目”，选好生效条目，修改后点“保存并预览”。局势简介只需输入一段正文（最多 42 字），编辑时会按实际栏宽预览自动换行。简介和旗帜分别持续到各自的下一次变更。旗帜可上传 PNG、JPEG、WebP，等比居中显示。事件文案只影响选中的事件。更换内容不改变旗帜位置、简介区域、图例或 A、B、C 三格布局。</p>
-<p>已保存的右栏保留在当前浏览器内，预览、切片和整片导出共用。可恢复本条或全部恢复。使用“导出右栏 JSON”和“导入右栏 JSON”在浏览器之间转移。项目原稿在 <a href="https://github.com/cyx3705/2026-051/blob/HEAD/z-%E8%A7%86%E9%A2%91/%5B%E6%AD%A3%E7%89%87%5D%E6%98%AD%E6%98%AD%E5%A4%A9%E5%91%BD/sidebar.json">sidebar.json</a>，可直接修改生效日期和内容。更新原稿后重新打开项目，如已有本机稿，点“全部恢复”切回原稿。旧版服务使用构建时的原稿。</p>
-<p>《美国西进》的北部争议地按美国正式宣称纳入宿主美国政权场，沿用宣称地浅蓝，关闭专题图层仍显示。左下角局部图用独立相机截取事件当日的地图，主时间轴继续前进。主张以外交照会、总统声明和条约为据，单独标出驻守和商站。选“争议边界”可查英方主张和未获采纳的方案。高地、河道和海峡线为概绘。修改宣称范围先按 NomosData 现行约定 DATA-045 重建政权场、分区、州界和取景轮廓，再运行 <code>buildWestwardEvents</code>、<code>testWestwardEvents</code> 并构建 Studio。</p>
+<p>已保存的右栏保留在当前浏览器内，预览、切片和整片导出共用。可恢复本条或全部恢复。使用“导出右栏 JSON”和“导入右栏 JSON”在浏览器之间转移。项目原稿在 <a href="https://github.com/cyx3705/2026-051/blob/HEAD/z-%E8%A7%86%E9%A2%91/%5B%E6%AD%A3%E7%89%87%5D%E6%98%AD%E6%98%AD%E5%A4%A9%E5%91%BD/sidebar.json">sidebar.json</a>，可直接修改生效日期和内容。更新原稿后重新打开项目，如已有本机稿，点“全部恢复”切回原稿。宿主在打开剧本时读取原稿。</p>
+<p>《美国西进》的北部争议地按美国正式宣称纳入宿主美国政权场，沿用宣称地浅蓝，关闭专题图层仍显示。左下角局部图直接读取预先拍好的事件日地图，主时间轴继续前进。主张以外交照会、总统声明和条约为据，单独标出驻守和商站。选“争议边界”可查英方主张和未获采纳的方案。高地、河道和海峡线为概绘。修改宣称范围先按 NomosData 现行约定 DATA-045 重建政权场、分区、州界和取景轮廓，再运行 <code>buildWestwardEvents</code>、<code>testWestwardEvents</code> 并构建 Studio。</p>
 <p>《昭昭天命》按接下来 3 件事件共同取景，右栏仍轮换 A、B、C 三格。只要当前机位能容纳事件，镜头就尽量停住。地点分散时先平移，必要时提前拉远。事件持续集中、能放大至少 30% 时才推近。取景给徽章、字母和正在淡出的旧标记留出空间，避开左上角日期与右栏。切片和倒拖共用整片的运镜时刻。</p>
 <p>《昭昭天命》正文开场的十三殖民地内界来自宿主区域场。1775 至 1783 年可按日查看纽约港和纽波特易手、南卡罗来纳西部划界，以及《巴黎条约》前后的美国宣称。内陆原住民地区有部分为估计范围。行政界的出现不代表已达到建州条件。</p>
-<p>美国西进专题《昭昭天命》的 9 秒片头从封面全景直接开始。镜头缓慢推近，1849 年的政权填色和州界淡出，地形和水系继续显示。随后进入 1775 年 4 月 19 日的地图和首条事件。选中项目后点“从片头播放”可随时重看。项目文件的 <code>payload.opening</code> 控制片头开关、时长和副标题。<code>cover: &quot;westward&quot;</code> 使用与封面相同的排版，未指定 <code>cover</code> 的片头仍按 <code>titleSide</code> 布置标题。整片从片头开始配乐，事件切片直接进入正文。旧项目未设置片头时保留原时长。</p>
+<p>美国西进专题《昭昭天命》的 9 秒片头从封面全景直接开始。镜头缓慢推近，1849 年的政权填色和州界淡出，地形和水系继续显示。随后进入 1775 年 4 月 19 日的地图和首条事件。选中项目后点“从片头播放”可随时重看。剧本的 <code>opening</code> 控制片头开关、时长和副标题。配置 <code>cover</code> 对象后 使用与封面相同的排版，未指定 <code>cover</code> 的片头仍按 <code>titleSide</code> 布置标题。整片从片头开始配乐，事件切片直接进入正文。旧项目未设置片头时保留原时长。</p>
 <p>《美国西进》以当前三格和后续三件事件取景，紧急避让另检查接下来的两件。条约不单独触发特写。成片左上角沿用共享的 MapLab 标志和宿主日期、比例尺。右栏上下等距。预览时三级图例合并到右下角历史地图面板，折叠专题后仍可见。导出时图例位于右栏底部，关闭事件图层后与片名一起收在右下角。开启事件图层后，旗帜与局势简介随地图日期切换。A、B、C 三格依次接收新事件，满三格后只在原位淡换最早的一格，字母牌和分隔线保持固定。常规淡换用时 1.2 秒，密集时至多占单步时长的四分之三。旧文淡出后新标题先出现，正文跟入，金色底标出当前事件。字母后直接显示标题，下方最多五行正文。默认文案按事件 ID 和日期直接读取共享事件场，包括建州、脱离联邦和条约。标题 5–18 字，正文 65–96 字，计标点、忽略空白。修订时只改 NomosData 的 <code>b-Code/historical-westward-events.json</code>，运行 <code>buildWestwardEvents</code> 和 <code>testWestwardEvents</code>，再重新打开项目。地图上的半透明指针保持字母和方向，尖端始终指向事件地点。每次新事件入列时，指针上方播放一次对应的<a href="https://github.com/cyx3705/2026-051/blob/HEAD/b-Office/%E7%8E%B0%E8%A1%8C%E7%BA%A6%E5%AE%9A.md#mode-history-058-%E6%98%AD%E6%98%AD%E5%A4%A9%E5%91%BD%E4%BA%8B%E4%BB%B6%E5%88%86%E7%B1%BB%E4%B8%8E%E6%A0%87%E8%AE%B0%E5%8A%A8%E7%94%BB">分类动画</a>。动画结束后图标保持在指针上方，直到该格被替换时与字母指针一起淡出。右栏标题末端保留相同图案。全片 409 条事件分为 16 类。按事件编号从 NomosData 的 <code>b-Code/historical-event-kinds.json</code> 编入事件场，图案、动画、方向避让和贴地标签由 NomosCore 绘制。比如批准宪法用文书落印，建州用星徽升起，脱离联邦用星徽分开。建州、州界调整、谈判实控和领土宣称按生效日期排入时间轴，同一份条约关联多个地块时合并展示，同日不同事件依次进入。仅有分期资料的变动标为“地图分期”。密集期放慢，空档期加快。十一州脱离联邦时，原州域在生效前约 0.24 秒开始亮起，最亮时切换国界和归属，再平滑淡出，露出宿主的新底色。闪白总时长与建州相同，均为 1.2 秒，颜色、州界和州名复用宿主。展开“导出事件切片”可选起始事件和时长，默认从格林维尔条约镜头前两秒开始，连续导出 120 秒。数据更新后依次运行 NomosData 的 <code>buildNorthAmericaLayers</code>、<code>buildWestwardEvents</code>、<code>buildHistoryFootprints</code>、<code>buildStateChanges</code>，再重新构建 Studio 并重新打开项目。</p>
 <p>历史地图和视频共用宿主城市场。开启城市图层后，小城镇随年份、取景和缩放显示。更新美国历史聚落时，在 NomosData 运行 <code>testHistoricalCities</code> 和 <code>prepareHistoricalCities</code>，随后重启本地宿主。只有邮局档案佐证的年份可以显示地名，人口仍为未知。</p>
 <p>「拍照模式」沿用地图当前的历史日期或 2000 年基准。左键选定或在右下角新建出图国家，选择并入方式后右键并入省、县或整国。右下角可查看出图日期、选择图片尺寸并下载最高 7372 × 8192 的 PNG。</p>
 <p>国家展示视频通过下方的 AI 十轮流程生成，分辨率 2560 × 1440，60 fps。九个讲解图层各标两处时全片 119.5 秒，每多一处增加 4 秒。片头逐层揭开所选国家的地图，再反向铺回各图层。修改模块代码后由 Core 自动热更新。</p>
 <h2>为架空国家准备国情底稿</h2>
-<p>在本项目中用 <a href="https://github.com/cyx3705/2026-051/blob/HEAD/agents/skills/nomos-country-brief/SKILL.md"><code>$nomos-country-brief</code></a> 将疆界、历史假设和已有设定写成一篇可独立阅读的国家介绍。可以直接说「用 $nomos-country-brief 写低地联合国的国情底稿。三国从关税同盟走向联邦，首都在布鲁塞尔，只纳入欧洲部分。讲清地方为什么同意联合，以及居民生活怎样改变。」</p>
-<p>底稿可单独修订。需要制片时，把正文作为下方 <code>start</code> 的 <code>setting</code>，与对应的 <code>selection</code> 一起传入。正文含换行、空白和标点最多 4000 个 Unicode 码点。技能本身不启动视频任务。可查看<a href="https://github.com/cyx3705/2026-051/blob/HEAD/agents/skills/nomos-country-brief/references/lowlands.md">低地联合国示例</a>。</p>
+<p>用 <a href="https://github.com/cyx3705/2026-051/blob/HEAD/agents/skills/nomos-country-video/SKILL.md#%E5%9B%BD%E6%83%85%E5%BA%95%E7%A8%BF"><code>$nomos-country-video</code></a> 将疆界、历史假设和已有设定写成一篇可独立阅读的国家介绍。可以直接说「用 $nomos-country-video 只写低地联合国的国情底稿。三国从关税同盟走向联邦，首都在布鲁塞尔，只纳入欧洲部分。讲清地方为什么同意联合，以及居民生活怎样改变。」</p>
+<p>只写或修订底稿时不启动视频任务。需要制片时，把正文作为下方 <code>start</code> 的 <code>setting</code>，与对应的 <code>selection</code> 一起传入。正文含换行、空白和标点最多 4000 个 Unicode 码点。可查看<a href="https://github.com/cyx3705/2026-051/blob/HEAD/agents/skills/nomos-country-video/references/lowlands.md">低地联合国示例</a>。</p>
 <h2>用 MCP 制作国家视频</h2>
 <p>在 051 构建后启动 Core。客户端连接 <code>http://127.0.0.1:8047/mcp</code>，用支持图片、音频内容块的 AI 调用 <code>nomos_country_video</code>。模型在客户端读图写稿，无需把模型密钥交给地图服务。</p>
 <ol>
 <li><p>基准国家可直接发 <code>{&quot;action&quot;:&quot;start&quot;,&quot;country&quot;:&quot;DEU&quot;}</code>。手动改界或新建国家时，在 2000 年基准拍照页选好国家，点「将选区交给 AI」，复制编号给 AI，用 <code>{&quot;action&quot;:&quot;start&quot;,&quot;selection&quot;:&quot;选区编号&quot;}</code>。此后的地图改动不影响已保存的选区。可在 start 的 <code>setting</code> 填入用户给定的首都、语言、历史和制度等设定，最多 4000 字。</p>
 </li>
-<li><p>用返回的 <code>session</code> 调 <code>status</code>。准备完成后，先读完整地图，按时间顺序讲清国家怎样形成、哪些事件改变或确认了图中边界。现实国家核实史料，在 <code>notes</code> 留出处。改界和架空国家按用户设定与最终选区写。首轮示例为 <code>{&quot;action&quot;:&quot;fill&quot;,&quot;session&quot;:&quot;会话编号&quot;,&quot;stage&quot;:&quot;complete&quot;,&quot;nativeName&quot;:&quot;Deutschland&quot;,&quot;flag&quot;:&quot;de&quot;,&quot;lines&quot;:[&quot;二战后，盟国分区占领德国。&quot;,&quot;1949年，西德和东德相继成立。&quot;,&quot;1990年两德统一后，德国与波兰&quot;,&quot;签约确认奥得河—尼斯河边界。&quot;],&quot;notes&quot;:&quot;战后分治与统一 https://www.deutschland.de/en/fall-of-the-berlin-wall-1989 ，德波边界条约 https://www.bundestag.de/parlament/geschichte/19900621-kalenderblatt-garantieerklaerung-700574&quot;}</code>。国旗可选两字母代码或 <code>{&quot;stripes&quot;:[&quot;#224466&quot;,&quot;#F5E6BA&quot;],&quot;vertical&quot;:true}</code>。</p>
+<li><p>改界或自建国家可在开稿时用 <code>name</code> 指定中文名，预填 <code>nativeName</code> 可免首轮补名后的重绘。用 <code>{&quot;action&quot;:&quot;read&quot;,&quot;session&quot;:&quot;会话编号&quot;,&quot;waitSeconds&quot;:25}</code> 等待并取图，仍为 <code>preparing</code> 时继续等待。<code>status</code> 默认只查进度。准备完成后，先读完整地图，按时间顺序讲清国家怎样形成、哪些事件改变或确认了图中边界。现实国家核实史料，在 <code>notes</code> 留出处。改界和架空国家按用户设定与最终选区写。首轮示例为 <code>{&quot;action&quot;:&quot;fill&quot;,&quot;session&quot;:&quot;会话编号&quot;,&quot;stage&quot;:&quot;complete&quot;,&quot;nativeName&quot;:&quot;Deutschland&quot;,&quot;flag&quot;:&quot;de&quot;,&quot;lines&quot;:[&quot;二战后，盟国分区占领德国。&quot;,&quot;1949年，西德和东德相继成立。&quot;,&quot;1990年两德统一后，德国与波兰&quot;,&quot;签约确认奥得河—尼斯河边界。&quot;],&quot;notes&quot;:&quot;战后分治与统一 https://www.deutschland.de/en/fall-of-the-berlin-wall-1989 ，德波边界条约 https://www.bundestag.de/parlament/geschichte/19900621-kalenderblatt-garantieerklaerung-700574&quot;}</code>。国旗可选两字母代码或 <code>{&quot;stripes&quot;:[&quot;#224466&quot;,&quot;#F5E6BA&quot;],&quot;vertical&quot;:true}</code>。</p>
 </li>
-<li><p>每次读返回的新图，再用对应的 <code>stage</code> 和 <code>lines</code> 填一轮。国家简介 50 至 90 字，地形、水文、景观、区划、人口、民族、经济、城市、外交各 100 至 200 字（标点计入，空白不计）。可直接传整段自然文字或分段数组，画面将按栏宽与中文标点自动换行，无需手动按固定行宽折行。各轮返回 <code>minChars</code>、<code>maxChars</code> 和 <code>maxLines</code>，旧稿不足时先补写。用 <code>read</code> 加 <code>stage</code> 重看，重新 <code>fill</code> 可修改。遵照 <code>context</code> 和 <code>help</code> 写本轮文案。可在 <code>notes</code> 留下本轮依据、推演设定和算式，最多 4000 字，不进入成片。重填正文时同步重填底稿，省略会清除该轮旧底稿。架空国家使用第三人称，虚构部分在底稿标明。
+<li><p><code>fill</code> 已返回新图时直接使用，无需重复 <code>read</code>。默认发本轮数据和 1280 × 720 预览，旧稿缺预览时发原图。<code>image:&quot;full&quot;</code> 取原图，<code>verbose:true</code> 配合 <code>image:&quot;none&quot;</code> 查全稿与底稿。再用对应的 <code>stage</code> 和 <code>lines</code> 填一轮。国家简介 50 至 90 字，地形、水文、景观、区划、人口、民族、经济、城市、外交各 100 至 200 字（标点计入，空白不计）。可直接传整段自然文字或分段数组，画面将按栏宽与中文标点自动换行，无需手动按固定行宽折行。各轮返回 <code>minChars</code>、<code>maxChars</code> 和 <code>maxLines</code>，旧稿不足时先补写。用 <code>read</code> 加 <code>stage</code> 重看，重新 <code>fill</code> 可修改。遵照 <code>context</code> 和 <code>help</code> 写本轮文案。可在 <code>notes</code> 留下本轮依据、推演设定和算式，最多 4000 字，不进入成片。重填正文时同步重填底稿，省略会清除该轮旧底稿。架空国家使用第三人称，虚构部分在底稿标明。
 国家简介常驻，无需地图标注。其余九轮在 <code>fill</code> 中同时传 <code>markers</code>，根据参考图和文案依次选至少两个不同位置。每项用 <code>name</code> 写 4 至 18 字的标题，用 <code>detail</code> 写标题下的解释文字，至少 10 字，最多 120 字（卡片内支持自动换行）。标题和解释均计标点，忽略空白。说明该地点与本层主题的关系或架空历史事件。用 <code>lon</code>、<code>lat</code> 填经纬度（十进制度）。每个标注共 4 秒，含运镜、阅读和淡出。先显示说明卡，0.25 秒后镜头向事件坐标移动，停稳时根据最终国土面积放大至本轮全景的 1.5 至 5 倍。国土面积达到 100 万平方公里时保持 5 倍，换点时最多回拉 6%。目标可以在初始画外，定位点按真实坐标入画。每层结束前镜头平滑拉回全境，切换图层期间保持全境，下一层按同样节奏先标注再推近。左下角正文持续显示。只改选点或补写小字时重传该层完整列表即可，原文和底稿保留。
 <code>{&quot;action&quot;:&quot;fill&quot;,&quot;session&quot;:&quot;会话编号&quot;,&quot;stage&quot;:&quot;cities&quot;,&quot;markers&quot;:[{&quot;name&quot;:&quot;台伯河畔的罗马&quot;,&quot;detail&quot;:&quot;意大利首都罗马依河而建，古老的桥梁连接两岸。&quot;,&quot;lon&quot;:12.496,&quot;lat&quot;:41.903},{&quot;name&quot;:&quot;意大利北部的米兰&quot;,&quot;detail&quot;:&quot;米兰是意大利北部重要的金融中心和时装之都。&quot;,&quot;lon&quot;:9.19,&quot;lat&quot;:45.464}]}</code></p>
 <p>地形轮读取 <code>terrainShares</code>，按面积降序列出平原、丘陵、山地、高原。<code>percent</code> 已是百分数。正文点出占比最高的一类及其估算比例，再按最终疆界核实最大平原、最高峰及海拔、特色地貌和成因，按讲解顺序标注。盆地等特色地貌写在正文。左下角自动绘制同一组占比的饼图，图例不计入字数。收到 <code>terrainWarning</code> 时省略比例和图表。</p>
@@ -176,7 +201,7 @@
 </ul>
 <p>经济轮按最终疆界内各一级行政区的经济场面积积分占全国积分的比例展示前八。读取 <code>divisionStats.economy</code>，依次讲总量最高的 <code>top[0]</code>、最低的 <code>weakest</code> 和人均最高的 <code>highestPerCapita</code>。人均指数以全国平均为 100，不能当作 GDP 或居民收入。收到 <code>regionalEconomyWarning</code> 时省略排名和积分。</p>
 <p>写稿时主动联网核实经济质量和两三个地区的特色产业，选择对应的产业基地作标注。优先采用覆盖各地的同年评价。只有单项数据时讲清哪项领先，不推断综合质量第一。把来源链接、年份和指标记在 <code>notes</code>。</p>
-<p>城市轮读取 <code>cityStats.top</code>。用 2025 年人口场统计最终疆界内的连续城区，跨省连片合并并保留人口达到 5 万的城区；具备人均 GDP 基准时按各格 2025 年人口乘原属国人均 GDP 累加估算城市 GDP（<code>metric: &#39;gdp&#39;</code>）降序取前八，缺数据时按人口降序回退。柱状图采用连续城区口径，不能套用行政市或都会区数字。首都即使未上榜也要讲，结合首位城区和两三座著名城市介绍历史、地标及分工。按坐标查证译名，需要时在 <code>fill</code> 里按原顺序传整组 <code>cityNames</code>，只改榜单名称。收到 <code>cityWarning</code> 时省略排名和数字，仍可讲首都与当地聚落。</p>
+<p>城市轮读取 <code>cityStats.top</code>。用 2025 年人口密度场统计最终疆界内的连续城区，跨省连片合并并保留人口达到 5 万的城区；具备人均 GDP 基准时按各格 2025 年人口乘原属国人均 GDP 累加估算城市 GDP（<code>metric: &#39;gdp&#39;</code>）降序取前八，缺数据时按人口降序回退。柱状图采用连续城区口径，不能套用行政市或都会区数字。首都即使未上榜也要讲，结合首位城区和两三座著名城市介绍历史、地标及分工。按坐标查证译名，需要时在 <code>fill</code> 里按原顺序传整组 <code>cityNames</code>，只改榜单名称。收到 <code>cityWarning</code> 时省略排名和数字，仍可讲首都与当地聚落。</p>
 <p>外交轮 <code>diplomacy</code> 在城市之后。先在原位用半秒换图，再用 2.5 秒边拉远边转动 5°，停半秒后显示首个事件。说明卡显示 0.25 秒后向邻国推近，事件结束回到周边全景。地图只对最终选区的陆邻和估算隔海距离在 300 公里以内的邻国显示态度，蓝色为本国，灰色为未评级。先看 <code>neighbors</code> 和未评级的参考图，至少两个事件讲清不同邻国怎样看待本国及原因。标注须放在邻国境内，只有一个邻国时用其两个地点，没有邻国时用本国两个外交地点。正文区分国际评价、本国居民对外来者的态度和国际化程度，留存调查年份和样本范围。</p>
 <p><code>fill</code> 时传 <code>diplomacy</code>、正文、标注和 <code>notes</code>。在 <code>diplomacy</code> 中填 <code>basis</code>、指标短名 <code>metric</code>、<code>ratings</code>。每项用 <code>iso</code> 和 <code>score</code> 表示该国对本国的评价（−100 至 +100）。全球可比样本中正向最高、负向最低各取四国，缺项不补。更新评分会重绘外交参考图，用 <code>status</code> 等待，再用 <code>read</code> 核对。</p>
 <ul>
@@ -187,14 +212,14 @@
 </li>
 <li><p>十轮完成后，按返回的 <code>durationSec</code> 选择合适曲长。单次试听最多 60 秒，调用 <code>nomos_music</code>，先 <code>{&quot;action&quot;:&quot;list&quot;,&quot;country&quot;:&quot;ITA&quot;}</code>，再 <code>{&quot;action&quot;:&quot;listen&quot;,&quot;track&quot;:&quot;返回的 relPath&quot;,&quot;startSec&quot;:0,&quot;durationSec&quot;:60}</code>，听过再选择。回到 <code>nomos_country_video</code> 调 <code>select_music</code>，传 <code>session</code>、<code>clipId</code>。</p>
 </li>
-<li><p>调 <code>export</code> 并轮询 <code>status</code>，两步都传 <code>session</code>。完成后返回本地文件路径和下载路径，以及已有封面的 <code>coverPath</code>、<code>coverPath4x3</code>。拍照模式按可用处理器和内存启用一至三路渲染，首次准备时进度可能暂时为零。各路通过临时本机回环连接按帧号交给同一个编码器。准备和编码期间可 <code>cancel</code>。工作草稿在 <code>b-Code/exports/film-drafts</code>。每次成功导出会在 <code>z-视频/&lt;国名&gt;-&lt;日期&gt;-&lt;时间&gt;-&lt;编号&gt;/</code> 保存一部 MP4、两张封面、文案、配乐、十张参考图、草稿、<code>scene.json</code> 和供 B 站投稿面板直接预填的 <code>video-info.json</code>（历史地图导出同步生成同名 <code>.video-info.json</code>）。旧版成片仍支持按原链接下载。</p>
+<li><p>调 <code>export</code> 并轮询 <code>status</code>，两步都传 <code>session</code>。完成后返回本地文件路径和下载路径，以及已有封面的 <code>coverPath</code>、<code>coverPath4x3</code>。拍照模式按可用处理器和内存启用一至三路渲染，首次准备时进度可能暂时为零。各路通过临时本机回环连接按帧号交给同一个编码器。准备和编码期间可 <code>cancel</code>。工作草稿在 <code>b-Code/exports/film-drafts</code>。成功导出后在 <code>z-视频/N/</code> 保存一部 MP4、两张封面、文案、配乐、十张参考图、草稿、<code>scene.json</code> 和 <code>video-info.json</code>。N 为含 <code>[架空国家]</code> 前缀的完整片名，同名重导会替换旧目录。旧版成片仍支持按原链接下载。</p>
 </li>
 </ol>
 <h3>改界后的首都与国旗</h3>
 <p>拍照页、导出的图片、视频参考图和成片都按最终疆界选首都。接收国优先保留原首都。多个国家组成新国家时，默认从境内原首都中按人口选一个。失去首都的国家先找境内大城市，再找小城市，同级优先人口最多者。没有城市记录的地区不画首都。撤销改界会重新计算。</p>
 <p>如果设定明确了首都，在 <code>start</code> 传入 <code>&quot;capital&quot;:{&quot;lon&quot;:4.333,&quot;lat&quot;:50.834}</code> 可指定布鲁塞尔。坐标须在目标国家某个城市中心 15 公里内。低地联邦在首轮 <code>fill</code> 使用 <code>&quot;flag&quot;:&quot;lowlands-lion&quot;</code>，波旁联合王国使用 <code>&quot;flag&quot;:&quot;bourbon&quot;</code>（<a href="https://github.com/cyx3705/2026-051/blob/HEAD/b-code-%E6%8B%8D%E7%85%A7%E6%A8%A1%E5%BC%8F/viewer/bourbon.svg">波旁王室旗</a>），视频和两种封面都使用对应的旗帜图像。</p>
 <h3>历史正片封面</h3>
-<p>《昭昭天命》的工程保留在 <a href="https://github.com/cyx3705/2026-051/blob/HEAD/z-%E8%A7%86%E9%A2%91/%5B%E6%AD%A3%E7%89%87%5D%E6%98%AD%E6%98%AD%E5%A4%A9%E5%91%BD/project.json">美国西进目录</a>。启动 8047 宿主并构建模块后，在仓库根目录运行以下命令。程序从宿主读取 1849 年 1 月 1 日的政权场和州界，以正片的晨昏光照渲染地图。片名、副标题和年代沿用工程。程序按横版和 4∶3 版分别渲染正片第零帧，更新同目录的 <code>[正片]昭昭天命.jpg</code> 与 <code>[正片]昭昭天命-4x3.jpg</code>，已有视频保持原样。正片用实时地图绘制，播放和导出都不依赖这两个文件。</p>
+<p>《昭昭天命》的剧本保留在 <a href="https://github.com/cyx3705/2026-051/blob/HEAD/z-%E8%A7%86%E9%A2%91/%5B%E6%AD%A3%E7%89%87%5D%E6%98%AD%E6%98%AD%E5%A4%A9%E5%91%BD/script.json">美国西进目录</a>。启动 8047 宿主并构建模块后，在仓库根目录运行以下命令。程序从宿主读取 1849 年 1 月 1 日的政权场和州界，以正片的晨昏光照渲染地图。片名、副标题和年代沿用工程。程序按横版和 4∶3 版分别渲染正片第零帧，更新同目录的 <code>[正片]昭昭天命.jpg</code> 与 <code>[正片]昭昭天命-4x3.jpg</code>，已有视频保持原样。正片用实时地图绘制，播放和导出都不依赖这两个文件。</p>
 <pre><code class="language-powershell">npm run render:cover -- --folder &quot;z-视频/[正片]昭昭天命&quot;
 </code></pre>
 <h3>视频目录与统一表单</h3>
@@ -206,9 +231,9 @@
 <li>表单：<code>z-视频/N/video-info.json</code>，其中 <code>title === N</code></li>
 </ul>
 <p>三种类型使用固定半角前缀作为名称的一部分：<code>[架空对战]</code>、<code>[架空国家]</code>、<code>[正片]</code>。封面画面与简介正文展示去掉前缀后的名称。统一表单 v1 包含 <code>schemaVersion: 1</code>、<code>kind</code>、<code>title</code>、<code>description</code>、<code>tags</code>、<code>partition</code>、<code>declaration</code>（不存路径或平台高风险字段）。</p>
-<p>三种模式同名重导均覆盖旧目录（包括对战视频，不再追加 <code> (2)</code>）。历史事件切片及未注册工程导出仍写往 <code>b-Code/exports/historical-map-&lt;时间&gt;.mp4</code> 及 <code>.video-info.json</code>，不进入发布对齐目录。旧 <code>z-视频</code> 目录不迁移，发布面板将其标为不合规并列出原因，且锁定合规视频的标题和封面。</p>
+<p>同名重导会覆盖原有成片。登记的历史专题在原目录更新视频、封面和表单，保留剧本和素材。对战不再追加 <code> (2)</code>。历史事件切片及直接传 <code>project</code> 的导出仍写往 <code>b-Code/exports/historical-map-&lt;时间&gt;.mp4</code> 及 <code>.video-info.json</code>，不进入发布对齐目录。旧 <code>z-视频</code> 目录不迁移，发布面板将其标为不合规并列出原因，且锁定合规视频的标题和封面。</p>
 <h3>单国视频封面</h3>
-<p>拍照模块用国家简介的全境参考图、选区轮廓、国名与放大国旗分别独立渲染 <code>cover.jpg</code>（16:9，1920 × 1080）和 <code>cover-4x3.jpg</code>（4:3，1440 × 1080），两种比例各自满幅构图不留黑边。无需启动 Battle。</p>
+<p>拍照模块用国家简介的全境参考图、选区轮廓、国名与放大国旗分别独立渲染 <code>N.jpg</code>（16:9，1920 × 1080）和 <code>N-4x3.jpg</code>（4:3，1440 × 1080），两种比例各自满幅构图不留黑边。无需启动 Battle。</p>
 <p>在项目根目录构建后，可用下方命令为已有成片补做封面。指定目录须含 <code>scene.json</code>、<code>draft.json</code> 和 <code>参考图/1-国家简介.jpg</code>。重跑会替换两张同名封面，保留视频和其他资料。</p>
 <pre><code class="language-powershell">npm run render:cover -- --folder &quot;z-视频/&lt;成片目录名&gt;&quot;
 </code></pre>
