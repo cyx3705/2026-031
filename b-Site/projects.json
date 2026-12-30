@@ -1,14 +1,14 @@
 {
-  "builtAt": "2026-12-29",
+  "builtAt": "2026-12-30",
   "count": 62,
   "projects": [
     {
       "id": "2026-051",
       "name": "NomosModules（2026-051）",
-      "note": "在此仓库维护七个一级模块",
+      "note": "一级模块以 project.manifest.json 中的 moduleRoots 为准",
       "url": "https://cyx3705.github.io/2026-031/p/2026-051/",
       "repo": "cyx3705/2026-051",
-      "pushed": "2026-12-21T19:52:14Z"
+      "pushed": "2026-12-29T19:04:22Z"
     },
     {
       "id": "2026-050",
@@ -16,7 +16,7 @@
       "note": "Nomos 项目的离线 GIS 数据采集、历史疆界编译、全球场构建与数据校验仓库",
       "url": "https://cyx3705.github.io/2026-031/p/2026-050/",
       "repo": "cyx3705/2026-050",
-      "pushed": "2026-12-21T19:52:08Z"
+      "pushed": "2026-12-29T19:04:07Z"
     },
     {
       "id": "2026-049",
